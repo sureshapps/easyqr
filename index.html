@@ -40,18 +40,26 @@
       <aside class="preview">
         <h2>QR code preview</h2>
         <p class="preview-caption">Your QR code will appear here.</p>
+        <p id="design-message" class="message" role="status"></p>
         <div class="qr-stage"><div id="qr-output" aria-label="Generated QR code"></div></div>
-        <div class="customize">
+        <div class="customize" id="qr-design">
           <h3>Customize</h3>
           <div class="colors">
             <label><input id="foreground" type="color" value="#172438">Code color</label>
             <label><input id="background" type="color" value="#ffffff">Background</label>
           </div>
+          <div id="design-options"><!-- Advanced controls are populated by the QR designer. --></div>
         </div>
         <div class="downloads">
           <button id="png" disabled><span data-icon="download"></span> PNG</button>
           <button id="svg" disabled><span data-icon="download"></span> SVG</button>
         </div>
+        <div class="extra-export">
+          <label for="image-format">More formats</label>
+          <select id="image-format"><option value="jpeg">JPEG</option><option value="webp">WebP</option></select>
+          <button type="button" id="download-image" disabled>Download</button>
+        </div>
+        <button type="button" id="export-options" class="more">Export options as JSON</button>
         <p class="download-note"> <span data-icon="lock"></span> Free downloads · No signup required</p>
       </aside>
     </section>

@@ -1,4 +1,4 @@
-import QRCode from 'qrcode';
+import { createDesigner, rasterize, renderDesign } from './design.js';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/manrope';
 import './style.css';
@@ -120,8 +120,6 @@ const fields = document.querySelector('#fields');
 const output = document.querySelector('#qr-output');
 const caption = document.querySelector('.preview-caption');
 const message = document.querySelector('#form-message');
-const foreground = document.querySelector('#foreground');
-const background = document.querySelector('#background');
 const more = document.querySelector('#more');
 const extra = document.querySelector('#extra-types');
 const png = document.querySelector('#png');
@@ -129,7 +127,10 @@ const svg = document.querySelector('#svg');
 const draftValues = new Map();
 let activeType;
 let generated;
-let renderVersion = 0;
+let currentPreview;
+const extraDownload = document.querySelector('#download-image');
+const designMessage = document.querySelector('#design-message');
+const designer = createDesigner(renderPreview, showDesignError);
 
 Object.entries(types).forEach(([key, type], index) => {
   const button = document.createElement('button');
@@ -192,9 +193,6 @@ function selectType(key) {
   }
   clearResult();
 }
-function options() {
-  return { margin: 4, errorCorrectionLevel: 'M', color: { dark: foreground.value, light: background.value } };
-}
 function setMessage(text = '', success = false) {
   message.textContent = text;
   message.classList.toggle('success', success);
@@ -204,24 +202,29 @@ function clearResult() {
   setMessage();
   renderPreview();
 }
-async function renderPreview() {
-  const version = ++renderVersion;
-  const payload = generated;
-  png.disabled = svg.disabled = true;
-  caption.textContent = payload ? 'Scan or download your QR code.' : 'Your QR code will appear here.';
+function showDesignError(text) {
+  designMessage.textContent = text;
+}
+function renderPreview() {
+  png.disabled = svg.disabled = extraDownload.disabled = true;
+  currentPreview = undefined;
+  showDesignError('');
   try {
-    const markup = await QRCode.toString(payload || 'https://easyqr.my/', { ...options(), type: 'svg' });
-    if (version !== renderVersion) return false;
+    const design = designer.read();
+    const example = { ...design, qr: { ...design.qr, mode: 'auto', version: 0 } };
+    const markup = renderDesign(generated || 'https://easyqr.my/', generated ? design : example);
     output.innerHTML = markup;
-    output.setAttribute('aria-label', payload ? 'Generated QR code' : 'Example QR code');
-    png.disabled = svg.disabled = !payload;
+    output.setAttribute('aria-label', generated ? 'Generated QR code' : 'Example QR code');
+    caption.textContent = generated ? 'Scan or download your QR code.' : 'Your QR code will appear here.';
+    if (generated) {
+      currentPreview = { markup, design, type: activeType };
+      png.disabled = svg.disabled = extraDownload.disabled = false;
+    }
     return true;
-  } catch {
-    if (version !== renderVersion) return false;
-    generated = undefined;
+  } catch (error) {
     output.replaceChildren();
-    caption.textContent = 'Your QR code will appear here.';
-    setMessage('This content is too long for a QR code. Shorten it and try again.');
+    caption.textContent = 'Check your QR settings.';
+    showDesignError(error.message);
     return false;
   }
 }
@@ -229,7 +232,7 @@ async function renderPreview() {
 form.addEventListener('input', () => {
   if (generated || message.textContent) clearResult();
 });
-form.addEventListener('submit', async event => {
+form.addEventListener('submit', event => {
   event.preventDefault();
   const values = Object.fromEntries(new FormData(form));
   Object.keys(values).forEach(name => {
@@ -247,25 +250,39 @@ form.addEventListener('submit', async event => {
     setMessage(error instanceof TypeError ? 'Enter a valid website or file link.' : error.message);
     return;
   }
-  if (await renderPreview()) setMessage('Your QR code is ready to download.', true);
+  if (renderPreview()) setMessage('Your QR code is ready to download.', true);
+  else setMessage('Check the message in the QR code preview.');
 });
-[foreground, background].forEach(input => input.addEventListener('input', renderPreview));
+
+function saveBlob(blob, filename) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
 
 async function download(format) {
-  if (!generated) return;
+  if (!currentPreview) return;
+  const { markup, design, type } = currentPreview;
   try {
-    const link = document.createElement('a');
-    const downloadOptions = options();
-    link.href = format === 'png'
-      ? await QRCode.toDataURL(generated, { ...downloadOptions, scale: Math.max(1, Math.ceil(1024 / (QRCode.create(generated, downloadOptions).modules.size + 8))) })
-      : URL.createObjectURL(new Blob([output.innerHTML], { type: 'image/svg+xml' }));
-    link.download = `easyqr-${activeType}.${format}`;
-    link.click();
-    if (format === 'svg') setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  } catch {
-    setMessage('The download failed. Please try again.');
+    const blob = format === 'svg'
+      ? new Blob([markup], { type: 'image/svg+xml' })
+      : await rasterize(markup, format, design);
+    saveBlob(blob, `easyqr-${type}.${format}`);
+  } catch (error) {
+    showDesignError(error.message);
   }
 }
 png.addEventListener('click', () => download('png'));
 svg.addEventListener('click', () => download('svg'));
+extraDownload.addEventListener('click', () => download(document.querySelector('#image-format').value));
+document.querySelector('#export-options').addEventListener('click', () => {
+  try {
+    const options = { ...designer.read(), type: activeType };
+    saveBlob(new Blob([JSON.stringify(options, null, 2)], { type: 'application/json' }), 'easyqr-options.json');
+  } catch (error) {
+    showDesignError(error.message);
+  }
+});
 selectType('website');

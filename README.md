@@ -14,3 +14,5 @@ npm run dev
 Run `npm run build` to create the static production site in `dist/`. Serve that directory on your web host and connect your domain there. Use `npm run preview` to check the production build locally.
 
 File, media, menu, payment, and form QR codes use existing shareable links. EasyQR does not host files, process payments, or track scans.
+
+The QR designer controls image dimensions, margins, dot and corner styles, colors, gradients, logo placement, and QR encoding. Logos are processed locally. Download the result as PNG, SVG, JPEG, or WebP, or export the design settings as JSON. Test customized codes before printing.
