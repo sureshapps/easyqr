@@ -105,6 +105,28 @@
     </form>
     <p class="message" id="account-message" role="status"></p>
     <button type="button" class="more" id="account-switch">Create an account</button>
+    <button type="button" class="more" id="admin-open" aria-haspopup="dialog" hidden>Admin dashboard</button>
+  </dialog>
+  <dialog id="admin-dialog" aria-labelledby="admin-title">
+    <div class="account-heading">
+      <h2 id="admin-title">Admin dashboard</h2>
+      <button class="nav-button" id="admin-close" type="button">Close</button>
+    </div>
+    <dl class="admin-counts" id="admin-counts" hidden>
+      <div><dt>Total accounts</dt><dd id="admin-total"></dd></div>
+      <div><dt>Administrators</dt><dd id="admin-admins"></dd></div>
+      <div><dt>Suspended</dt><dd id="admin-suspended"></dd></div>
+    </dl>
+    <form class="admin-search" id="admin-search">
+      <div class="field"><label for="admin-query">Find users</label><input id="admin-query" type="search" maxlength="100" placeholder="Name or email"></div>
+      <button class="nav-button" type="submit">Search</button>
+    </form>
+    <p class="message" id="admin-message" role="status"></p>
+    <ul class="admin-users" id="admin-users" aria-label="EasyQR accounts"></ul>
+    <div class="admin-pages">
+      <button class="nav-button" type="button" id="admin-prev" disabled>Previous</button>
+      <button class="nav-button" type="button" id="admin-next" disabled>Next</button>
+    </div>
   </dialog>
   <script type="module" src="/src/main.js"></script>
   <script type="module" src="/src/account.js"></script>

@@ -1,12 +1,13 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { database } from '../server/database.js';
+import { database, transaction } from '../server/database.js';
+import { listAccounts, manageAccount, validId } from '../server/admin.js';
 
 const derive = promisify(scrypt);
 const sessionAge = 60 * 60 * 24 * 7;
 const cookieName = 'easyqr_session';
 const digest = value => createHash('sha256').update(value).digest();
-const publicUser = ({ email, name, bio, created_at }) => ({ email, name, bio, createdAt: created_at });
+const publicUser = ({ email, name, bio, role, created_at }) => ({ email, name, bio, role, createdAt: created_at });
 
 class RequestError extends Error {
   constructor(status, message) {
@@ -50,8 +51,8 @@ async function newSession(db, userId) {
 async function sessionUser(db, hash) {
   if (!hash) return null;
   const [[user]] = await db.execute(
-    `SELECT u.id, u.email, u.name, u.bio, u.created_at FROM easyqr_sessions s
-     JOIN easyqr_users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP()`,
+    `SELECT u.id, u.email, u.name, u.bio, u.role, u.created_at FROM easyqr_sessions s
+     JOIN easyqr_users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP() AND u.suspended_at IS NULL`,
     [hash],
   );
   return user || null;
@@ -129,27 +130,30 @@ async function authenticate(db, req, res, body) {
   if (registering) {
     const { name, bio } = profile(body);
     const passwordHash = await hashPassword(password);
-    const connection = await db.getConnection();
     try {
-      await connection.beginTransaction();
-      const [created] = await connection.execute(
-        'INSERT INTO easyqr_users (email, name, bio, password_hash) VALUES (?, ?, ?, ?)', [email, name, bio, passwordHash],
-      );
-      token = await newSession(connection, created.insertId);
-      user = await sessionUser(connection, digest(token));
-      await connection.commit();
+      ({ user, token } = await transaction(db, async connection => {
+        const [created] = await connection.execute(
+          'INSERT INTO easyqr_users (email, name, bio, password_hash) VALUES (?, ?, ?, ?)', [email, name, bio, passwordHash],
+        );
+        const token = await newSession(connection, created.insertId);
+        return { token, user: await sessionUser(connection, digest(token)) };
+      }));
     } catch (error) {
-      await connection.rollback();
       if (error.code === 'ER_DUP_ENTRY') throw new RequestError(409, 'An account already uses this email. Try signing in.');
       throw error;
-    } finally {
-      connection.release();
     }
   } else {
-    const [[account]] = await db.execute('SELECT id, email, name, bio, created_at, password_hash FROM easyqr_users WHERE email = ?', [email]);
+    const [[account]] = await db.execute('SELECT id, password_hash FROM easyqr_users WHERE email = ?', [email]);
     if (!await verifyPassword(password, account?.password_hash)) throw new RequestError(401, 'Email or password is incorrect.');
-    user = account;
-    token = await newSession(db, user.id);
+    ({ user, token } = await transaction(db, async connection => {
+      const [[current]] = await connection.execute(
+        'SELECT id, email, name, bio, role, created_at, suspended_at, password_hash FROM easyqr_users WHERE id = ? FOR UPDATE',
+        [account.id],
+      );
+      if (!current || current.password_hash !== account.password_hash) throw new RequestError(401, 'Email or password is incorrect.');
+      if (current.suspended_at) throw new RequestError(403, 'This account is suspended.');
+      return { user: current, token: await newSession(connection, current.id) };
+    }));
   }
   setCookie(req, res, token, sessionAge);
   return publicUser(user);
@@ -182,11 +186,22 @@ export default async function account(req, res) {
       setCookie(req, res, '', 0);
       return send(200, { user: null });
     }
+    if (['admin_list', 'admin_suspend', 'admin_reactivate', 'admin_revoke'].includes(body.action)) {
+      const admin = hash ? await sessionUser(database(), hash) : null;
+      if (!admin) throw new RequestError(401, 'Sign in to open the admin dashboard.');
+      if (admin.role !== 'admin') throw new RequestError(403, 'Administrator access is required.');
+      if (body.action === 'admin_list') return send(200, await listAccounts(database(), body));
+      if (!validId(body.userId)) throw new RequestError(400, 'Select a valid account.');
+      const result = await manageAccount(database(), body.action, body.userId);
+      if (result === 'missing') throw new RequestError(404, 'Account not found.');
+      if (result === 'protected') throw new RequestError(403, 'Administrator accounts are protected.');
+      return send(200, { ok: true });
+    }
     if (body.action === 'profile') {
       const user = hash ? await sessionUser(database(), hash) : null;
       if (!user) throw new RequestError(401, 'Sign in to update your profile.');
       const changes = profile(body);
-      await database().execute('UPDATE easyqr_users SET name = ?, bio = ? WHERE id = ?', [changes.name, changes.bio, user.id]);
+      await database().execute('UPDATE easyqr_users SET name = ?, bio = ? WHERE id = ? AND suspended_at IS NULL', [changes.name, changes.bio, user.id]);
       return send(200, { user: publicUser({ ...user, ...changes }) });
     }
     throw new RequestError(400, 'Unknown account action.');

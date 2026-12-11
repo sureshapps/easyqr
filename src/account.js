@@ -1,6 +1,9 @@
+import { connectAdmin } from './admin.js';
+
 const get = id => document.getElementById(id);
 const dialog = get('account-dialog');
 const open = get('account-open');
+const adminOpen = get('admin-open');
 const form = get('account-form');
 const name = get('account-name');
 const email = get('account-email');
@@ -42,10 +45,11 @@ function showMode(next) {
     bio.value = user.bio;
   }
   open.textContent = user ? 'My profile' : 'Sign in';
+  adminOpen.hidden = !profile || user?.role !== 'admin';
   status();
 }
 
-async function account(body) {
+async function request(body) {
   const response = await fetch('/api/account', body ? {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -56,8 +60,13 @@ async function account(body) {
   }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
-  return data.user;
+  return data;
 }
+
+async function account(body) {
+  return (await request(body)).user;
+}
+connectAdmin(request, dialog);
 
 function setBusy(value) {
   busy = value;
