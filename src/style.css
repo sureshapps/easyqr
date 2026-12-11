@@ -350,3 +350,25 @@ footer small { font-size: 11px; }
 .extra-export { justify-content: flex-start; margin-top: 10px; font-size: 12px; font-weight: 700; }
 .extra-export button { border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; background: #e9f0ff; color: var(--navy); font-size: inherit; }
 .extra-export button:disabled { background: #f4f6fb; color: #5d6b82; }
+
+#account-dialog {
+  width: min(420px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  color: inherit;
+  background: #fff;
+  box-shadow: 0 16px 35px rgb(8 40 79 / 23%);
+}
+#account-dialog::backdrop { background: rgb(9 25 49 / 48%); }
+.account-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.account-heading h2 { font-size: 22px; }
+#account-dialog button:disabled { opacity: .62; }

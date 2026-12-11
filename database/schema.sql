@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS easyqr_users (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(254) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+  name VARCHAR(80) NOT NULL,
+  bio VARCHAR(500) NOT NULL DEFAULT '',
+  password_hash CHAR(97) CHARACTER SET ascii NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS easyqr_sessions (
+  token_hash BINARY(32) NOT NULL PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  expires_at DATETIME NOT NULL,
+  KEY easyqr_session_expiry (expires_at),
+  CONSTRAINT easyqr_session_user FOREIGN KEY (user_id) REFERENCES easyqr_users (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS easyqr_auth_limits (
+  rate_key BINARY(32) NOT NULL PRIMARY KEY,
+  attempts INT UNSIGNED NOT NULL,
+  expires_at DATETIME NOT NULL,
+  KEY easyqr_limit_expiry (expires_at)
+) ENGINE=InnoDB;

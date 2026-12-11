@@ -12,7 +12,7 @@
   <header class="header"><div class="nav wrap">
     <a class="brand" href="/" aria-label="EasyQR home"><span class="brand-icon" data-icon="qr"></span>Easy<span>QR</span></a>
     <nav aria-label="Main navigation"><a href="#generator">Generator</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
-    <a class="nav-button" href="#generator">Create a QR code <span data-icon="arrow"></span></a>
+    <button type="button" class="nav-button" id="account-open" aria-haspopup="dialog">Sign in</button>
   </div></header>
   <main>
     <section class="hero wrap">
@@ -79,6 +79,34 @@
     </section>
   </main>
   <footer><div class="wrap"><a class="brand" href="/"><span class="brand-icon" data-icon="qr"></span>Easy<span>QR</span></a><small>Copyright © 2027 Suresh Network</small></div></footer>
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <div class="account-heading">
+      <h2 id="account-title">Sign in</h2>
+      <button type="button" id="account-close" class="nav-button" aria-label="Close account dialog">Close</button>
+    </div>
+    <form id="account-form">
+      <div class="field" id="account-name-field" hidden>
+        <label for="account-name">Name</label>
+        <input id="account-name" name="name" maxlength="80" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="account-email">Email address</label>
+        <input id="account-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+      </div>
+      <div class="field" id="account-password-field">
+        <label for="account-password">Password</label>
+        <input id="account-password" name="password" type="password" maxlength="512" autocomplete="current-password" required>
+      </div>
+      <div class="field" id="account-bio-field" hidden>
+        <label for="account-bio">Bio <small>(optional)</small></label>
+        <textarea id="account-bio" name="bio" maxlength="500" rows="3"></textarea>
+      </div>
+      <button type="submit" class="generate" id="account-submit">Sign in</button>
+    </form>
+    <p class="message" id="account-message" role="status"></p>
+    <button type="button" class="more" id="account-switch">Create an account</button>
+  </dialog>
   <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/account.js"></script>
 </body>
 </html>

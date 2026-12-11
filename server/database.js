@@ -1,0 +1,34 @@
+import mysql from 'mysql2/promise';
+import { connect, isIP } from 'node:net';
+
+let pool;
+
+export function database() {
+  if (pool) return pool;
+  const { DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, DB_CA_CERT, DB_TLS_HOST, VERCEL } = process.env;
+  if (!DB_HOST || !DB_NAME || !DB_USER || !DB_PASSWORD) {
+    throw new Error('DATABASE_NOT_CONFIGURED');
+  }
+  const local = !VERCEL && ['localhost', '127.0.0.1', '::1'].includes(DB_HOST);
+  const tls = !local || Boolean(DB_CA_CERT);
+  const tlsHost = DB_TLS_HOST || DB_HOST;
+  if (tls && isIP(tlsHost)) throw new Error('DATABASE_TLS_HOST_REQUIRED');
+  const port = Number(DB_PORT || 3306);
+  pool = mysql.createPool({
+    host: tls ? tlsHost : DB_HOST,
+    port,
+    ...(tls && DB_TLS_HOST ? { stream: () => connect({ host: DB_HOST, port }) } : {}),
+    database: DB_NAME,
+    user: DB_USER,
+    password: DB_PASSWORD,
+    ssl: tls ? {
+      minVersion: 'TLSv1.2', rejectUnauthorized: true, verifyIdentity: true,
+      ...(DB_CA_CERT ? { ca: DB_CA_CERT } : {}),
+    } : undefined,
+    charset: 'utf8mb4',
+    connectionLimit: 3,
+    queueLimit: 20,
+    connectTimeout: 5000,
+  });
+  return pool;
+}
