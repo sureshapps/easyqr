@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Make free QR codes for links, Wi-Fi, contacts and more with EasyQR. Download PNG or SVG instantly.">
+  <link rel="canonical" href="https://easyqr.my/">
+  <title>EasyQR — Free QR Code Generator</title>
+</head>
+<body>
+  <header class="header"><div class="nav wrap">
+    <a class="brand" href="/" aria-label="EasyQR home"><span class="brand-icon" data-icon="qr"></span>Easy<span>QR</span></a>
+    <nav aria-label="Main navigation"><a href="#generator">Generator</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+    <a class="nav-button" href="#generator">Create a QR code <span data-icon="arrow"></span></a>
+  </div></header>
+  <main>
+    <section class="hero wrap">
+      <div class="pill"><span></span> FREE QR CODE GENERATOR</div>
+      <h1>Create a QR code<span>.</span></h1>
+      <p>Turn links, Wi-Fi, contacts and more into a QR code in seconds.<br class="wide"> Customize it, download it, and share it anywhere.</p>
+    </section>
+    <section class="workspace wrap" id="generator" aria-label="QR code generator">
+      <div class="editor">
+        <div class="step"><span>1</span><h2>Choose QR code type</h2></div>
+        <div id="types" class="types" aria-label="QR code types"></div>
+        <button class="more" id="more" type="button" aria-expanded="false" aria-controls="extra-types">Show more types <span data-icon="chevron"></span></button>
+        <div id="extra-types" class="types extra" hidden></div>
+        <div class="divider"></div>
+        <div class="step"><span>2</span><h2>Add your content</h2></div>
+        <form id="qr-form">
+          <div id="fields"></div>
+          <button type="submit" class="generate"><span data-icon="spark"></span> Generate QR code</button>
+          <p id="form-message" class="message" role="status"></p>
+        </form>
+      </div>
+      <aside class="preview">
+        <h2>QR code preview</h2>
+        <p class="preview-caption">Your QR code will appear here.</p>
+        <div class="qr-stage"><div id="qr-output" aria-label="Generated QR code"></div></div>
+        <div class="customize">
+          <h3>Customize</h3>
+          <div class="colors">
+            <label><input id="foreground" type="color" value="#172438">Code color</label>
+            <label><input id="background" type="color" value="#ffffff">Background</label>
+          </div>
+        </div>
+        <div class="downloads">
+          <button id="png" disabled><span data-icon="download"></span> PNG</button>
+          <button id="svg" disabled><span data-icon="download"></span> SVG</button>
+        </div>
+        <p class="download-note"> <span data-icon="lock"></span> Free downloads · No signup required</p>
+      </aside>
+    </section>
+    <section id="how" class="info wrap">
+      <p class="eyebrow">HOW IT WORKS</p><h2>From content to code in three steps</h2>
+      <div class="info-grid">
+        <article><span data-icon="grid"></span><h3>Pick a QR type</h3><p>Choose what you want people to open when they scan.</p></article>
+        <article><span data-icon="edit"></span><h3>Add your details</h3><p>Enter your content and choose colors that suit your design.</p></article>
+        <article><span data-icon="download"></span><h3>Download and share</h3><p>Use PNG for everyday sharing or SVG for sharp printing at any size.</p></article>
+      </div>
+    </section>
+    <section id="faq" class="faq wrap"><p class="eyebrow">FAQ</p><h2>Frequently asked questions</h2>
+      <details><summary>Is EasyQR free?</summary><p>Yes. Every QR type and both download formats are free, with no scan limits or account required.</p></details>
+      <details><summary>Do EasyQR codes expire?</summary><p>EasyQR creates static codes that encode your content directly. The code itself does not expire. Links and hosted files remain accessible as long as their destination is available.</p></details>
+      <details><summary>Can I edit a QR code after downloading it?</summary><p>You can generate a new code with updated content. To change the destination of a printed code, use a URL you control and update that page or its redirect.</p></details>
+      <details><summary>Does EasyQR upload files or track scans?</summary><p>QR generation runs in your browser. For PDFs, images, audio and videos, provide a link to a file that recipients can access. EasyQR does not host those files or track scans.</p></details>
+    </section>
+  </main>
+  <footer><div class="wrap"><a class="brand" href="/"><span class="brand-icon" data-icon="qr"></span>Easy<span>QR</span></a><span>easyqr.my</span></div></footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
