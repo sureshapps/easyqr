@@ -277,6 +277,9 @@ summary { font-weight: 800; cursor: pointer; }
 summary::marker { color: var(--navy); }
 footer { border-top: 1px solid var(--border); background: #fff; color: var(--muted); }
 footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 69px; }
+footer .brand { font-size: 16px; letter-spacing: -.5px; }
+footer .brand-icon { width: 24px; height: 24px; margin-right: 6px; border-radius: 7px; }
+footer .brand-icon svg { width: 14px; height: 14px; }
 footer small { font-size: 11px; }
 
 @media (max-width: 750px) {
