@@ -340,6 +340,10 @@ footer small { font-size: 11px; }
 .design-fields input[type="number"] { width: 75px; }
 .design-fields input[type="color"] { width: 34px; height: 30px; padding: 2px; }
 .design-fields input[type="file"] { width: 100%; }
+.logo-upload { display: grid; gap: 6px; padding: 10px; border: 1px dashed #8da9cd; border-radius: 9px; background: #f8faff; }
+.logo-upload label { font-weight: 800; }
+#logo-status { font-size: 12px; overflow-wrap: anywhere; }
+#logo-status:empty { display: none; }
 .design-fields .design-checkbox { justify-content: flex-start; }
 .design-fields small { color: var(--muted); }
 .design-fields .more { justify-self: start; margin-top: 0; }

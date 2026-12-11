@@ -22,12 +22,10 @@ function paintControls(id, color, clearable = false) {
   </div>`;
 }
 
-export function createDesigner(onChange, onError) {
+export function createDesigner(onChange) {
   const panel = document.querySelector('#qr-design');
   document.querySelector('#design-options').innerHTML = [
-    section('Size and logo', `
-      <label>Logo image<input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-      <button type="button" class="more" id="remove-logo" disabled>Remove logo</button>
+    section('Size and margins', `
       ${number('qr-width', 'Width (px)', 1024, 64, 4096)}
       ${number('qr-height', 'Height (px)', 1024, 64, 4096)}
       ${number('qr-margin', 'Extra margin (px)', 0, 0, 1000)}
@@ -37,6 +35,13 @@ export function createDesigner(onChange, onError) {
     section('Corner dots', select('center-style', 'Corner dot style', cornerStyles) + paintControls('center', '#172438', true)),
     section('Background', paintControls('paper')),
     section('Logo placement', `
+      <div class="logo-upload" id="logo-drop">
+        <label for="logo-file">Upload a logo</label>
+        <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="logo-help">
+        <small id="logo-help">Choose or drop a PNG, JPEG, WebP, or GIF up to 5 MB.</small>
+        <p id="logo-status" role="status"></p>
+      </div>
+      <button type="button" class="more" id="remove-logo" disabled>Remove logo</button>
       <label class="design-checkbox"><input id="hide-logo-dots" type="checkbox" checked> Hide dots behind logo</label>
       ${number('logo-size', 'Image size (%)', 25, 5, 40)}
       ${number('logo-margin', 'Image margin (px)', 0, 0, 50)}
@@ -53,6 +58,8 @@ export function createDesigner(onChange, onError) {
   const value = id => get(id).value;
   const inheritsColor = { frame: true, center: true };
   const upload = get('logo-file');
+  const drop = get('logo-drop');
+  const uploadStatus = get('logo-status');
   const remove = get('remove-logo');
   let logo;
   let uploadVersion = 0;
@@ -78,8 +85,7 @@ export function createDesigner(onChange, onError) {
     });
   }
 
-  upload.addEventListener('change', async () => {
-    const file = upload.files[0];
+  async function loadLogo(file) {
     if (!file) return;
     const current = ++uploadVersion;
     remove.disabled = false;
@@ -87,20 +93,36 @@ export function createDesigner(onChange, onError) {
       const data = await readLogo(file);
       if (current !== uploadVersion) return;
       logo = data;
+      uploadStatus.textContent = `Logo added: ${file.name}`;
       if (['M', 'L'].includes(value('qr-correction'))) get('qr-correction').value = 'H';
       onChange();
     } catch (error) {
       if (current !== uploadVersion) return;
-      upload.value = '';
       remove.disabled = !logo;
-      onError(error.message);
+      uploadStatus.textContent = error.message;
     }
+  }
+
+  upload.addEventListener('change', () => {
+    const file = upload.files[0];
+    upload.value = '';
+    loadLogo(file);
+  });
+  drop.addEventListener('dragover', event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+  });
+  drop.addEventListener('drop', event => {
+    event.preventDefault();
+    loadLogo(event.dataTransfer.files[0]);
   });
 
   remove.addEventListener('click', () => {
     uploadVersion++;
     upload.value = '';
     logo = undefined;
+    uploadStatus.textContent = 'Logo removed.';
     remove.disabled = true;
     onChange();
   });

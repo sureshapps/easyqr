@@ -132,7 +132,7 @@ let generated;
 let currentPreview;
 const extraDownload = document.querySelector('#download-image');
 const designMessage = document.querySelector('#design-message');
-const designer = createDesigner(renderPreview, showDesignError);
+const designer = createDesigner(renderPreview);
 
 Object.entries(types).forEach(([key, type], index) => {
   const button = document.createElement('button');
