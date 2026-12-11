@@ -172,7 +172,7 @@ h1, h2, h3 { font-family: var(--title); }
 }
 .more svg { width: 15px; height: 15px; }
 .more[aria-expanded="true"] svg { transform: rotate(180deg); }
-.extra { margin-top: 12px; }
+.extra { margin-top: 9px; }
 .divider { height: 1px; background: var(--border); margin: 17px 0; }
 .field { display: grid; gap: 7px; margin-bottom: 12px; }
 .field label { font-size: 13px; font-weight: 800; }
@@ -302,6 +302,7 @@ footer small { font-size: 11px; }
   .hero-icon { width: clamp(46px, 13vw, 70px); border-radius: 15px; margin-right: 2px; }
   .editor, .preview { padding: 14px; border-radius: 19px; }
   .types { gap: 6px; }
+  .extra { margin-top: 12px; }
   .type { font-size: 11px; min-height: 67px; border-radius: 12px; }
   .type svg { padding: 6px; width: 17px; height: 17px; }
   .info-grid { grid-template-columns: 1fr; gap: 8px; }

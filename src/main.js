@@ -122,6 +122,8 @@ const caption = document.querySelector('.preview-caption');
 const message = document.querySelector('#form-message');
 const more = document.querySelector('#more');
 const extra = document.querySelector('#extra-types');
+const mobileTypes = window.matchMedia('(max-width: 540px)');
+let mobileTypesExpanded = false;
 const png = document.querySelector('#png');
 const svg = document.querySelector('#svg');
 const draftValues = new Map();
@@ -141,11 +143,23 @@ Object.entries(types).forEach(([key, type], index) => {
   button.addEventListener('click', () => selectType(key));
   (index < 8 ? document.querySelector('#types') : extra).append(button);
 });
-more.addEventListener('click', () => {
-  extra.hidden = !extra.hidden;
+function updateTypeVisibility() {
+  more.hidden = !mobileTypes.matches;
+  extra.hidden = mobileTypes.matches && !mobileTypesExpanded;
   more.setAttribute('aria-expanded', String(!extra.hidden));
   more.innerHTML = `${extra.hidden ? 'Show more types' : 'Show fewer types'} ${icon('chevron')}`;
+}
+more.addEventListener('click', () => {
+  mobileTypesExpanded = !mobileTypesExpanded;
+  updateTypeVisibility();
 });
+mobileTypes.addEventListener('change', () => {
+  if (mobileTypes.matches && extra.querySelector('[aria-pressed="true"], :focus')) {
+    mobileTypesExpanded = true;
+  }
+  updateTypeVisibility();
+});
+updateTypeVisibility();
 
 function selectType(key) {
   if (key === activeType) return;
