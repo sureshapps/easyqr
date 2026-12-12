@@ -247,7 +247,7 @@ function renderPreview() {
     caption.textContent = generated ? 'Scan or download your QR code.' : 'Your QR code will appear here.';
     if (generated && signedIn) {
       document.dispatchEvent(new CustomEvent('easyqr:generated', { detail: { type: activeType, payload: generated } }));
-      currentPreview = { markup, design, type: activeType };
+      currentPreview = { markup, design, type: activeType, payload: generated };
       png.disabled = svg.disabled = extraDownload.disabled = false;
     }
     return true;
@@ -320,13 +320,23 @@ function saveBlob(blob, filename) {
 
 async function download(format) {
   if (!currentPreview) return;
-  const { markup, design, type } = currentPreview;
+  const preview = currentPreview;
+  const { markup, design, type, payload } = preview;
+  showDesignError('');
+  caption.textContent = 'Checking the exported code…';
   try {
     const blob = format === 'svg'
       ? new Blob([markup], { type: 'image/svg+xml' })
       : await rasterize(markup, format, design);
+    const { checkExport } = await import('./scan.js');
+    const matches = await checkExport(blob, payload);
+    if (preview !== currentPreview) return;
+    if (!matches) throw new Error('Scan check failed. Try a smaller logo, square dots, a dark foreground and a white background.');
     saveBlob(blob, `easyqr-${type}.${format}`);
+    caption.textContent = 'Scan check passed. Test with your phone before printing.';
   } catch (error) {
+    if (preview !== currentPreview) return;
+    caption.textContent = 'Download paused.';
     showDesignError(error.message);
   }
 }

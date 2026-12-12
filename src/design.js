@@ -43,9 +43,9 @@ export function createDesigner(onChange) {
       </div>
       <button type="button" class="more" id="remove-logo" disabled>Remove logo</button>
       <label class="design-checkbox"><input id="hide-logo-dots" type="checkbox" checked> Hide dots behind logo</label>
-      ${number('logo-size', 'Image size (%)', 25, 5, 40)}
+      ${number('logo-size', 'Image size (%)', 18, 5, 20)}
       ${number('logo-margin', 'Image margin (px)', 0, 0, 50)}
-      <small>Keep logos small and test your QR code before printing.</small>
+      <small>Logos use high error correction and up to 20% of the code width. Padding may reduce the image size. Test before printing.</small>
     `),
     section('QR encoding', `
       ${number('qr-version', 'Type number (0 = automatic)', 0, 0, 40)}
@@ -63,6 +63,8 @@ export function createDesigner(onChange) {
   const remove = get('remove-logo');
   let logo;
   let uploadVersion = 0;
+  const correction = get('qr-correction');
+  let previousCorrection;
 
   panel.addEventListener('input', event => {
     const input = event.target;
@@ -92,9 +94,11 @@ export function createDesigner(onChange) {
     try {
       const data = await readLogo(file);
       if (current !== uploadVersion) return;
+      if (!logo) previousCorrection = correction.value;
       logo = data;
       uploadStatus.textContent = `Logo added: ${file.name}`;
-      if (['M', 'L'].includes(value('qr-correction'))) get('qr-correction').value = 'H';
+      correction.value = 'H';
+      correction.disabled = true;
       onChange();
     } catch (error) {
       if (current !== uploadVersion) return;
@@ -121,6 +125,8 @@ export function createDesigner(onChange) {
   remove.addEventListener('click', () => {
     uploadVersion++;
     upload.value = '';
+    if (logo) correction.value = previousCorrection;
+    correction.disabled = false;
     logo = undefined;
     uploadStatus.textContent = 'Logo removed.';
     remove.disabled = true;
@@ -244,9 +250,11 @@ function shape(x, y, size, style, matrix) {
 
 function logoBox(size, logo, scale) {
   if (!logo) return null;
-  const limit = size * .42;
+  // Align the maximum cutout to complete modules. An odd-sized matrix
+  // needs an odd-sized central square, including any image padding.
+  const limit = 2 * Math.floor((size * .22 - 1) / 2) + 1;
   const margin = Math.min(logo.margin / scale, limit * .15);
-  const edge = Math.min(size * logo.size, limit - margin * 2);
+  const edge = Math.min(size * Math.min(.20, logo.size), limit - margin * 2);
   const width = edge * Math.min(1, logo.ratio);
   const height = edge * Math.min(1, 1 / logo.ratio);
   return { x: (size - width) / 2, y: (size - height) / 2, width, height, margin };
@@ -254,7 +262,7 @@ function logoBox(size, logo, scale) {
 
 export function renderDesign(data, design) {
   const { width, height, margin, dots, cornerSquare, cornerDot, background, logo, qr } = design;
-  const matrix = createMatrix(data, qr);
+  const matrix = createMatrix(data, logo ? { ...qr, errorCorrectionLevel: 'H' } : qr);
   const size = matrix.size;
   const scale = (Math.min(width, height) - margin * 2) / (size + 8);
   if (scale < 1) throw new Error('Increase the width and height or reduce the margin to fit the QR code.');
