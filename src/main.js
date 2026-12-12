@@ -1,3 +1,4 @@
+import { wazeLink } from './waze.js';
 import { firstTypes, linkedTypes, typeTile } from './type-catalog.js';
 import { request } from './api-client.js';
 import { createDesigner, rasterize, renderDesign } from './design.js';
@@ -73,6 +74,14 @@ const types = {
   },
   sms: { label: 'SMS', fields: [phone, memo('Message')], encode: v => `SMSTO:${phoneNumber(v.phone)}:${v.message}` },
   phone: { label: 'Phone call', fields: [phone], encode: v => `tel:${phoneNumber(v.phone)}` },
+  waze: {
+    label: 'Waze',
+    fields: [field('destination', 'Waze link or coordinates', 'text', {
+      placeholder: 'https://waze.com/ul/…',
+      help: 'In Waze, share a destination and copy its link, or enter latitude and longitude (e.g. 3.1579, 101.7116).',
+    })],
+    encode: v => wazeLink(v.destination),
+  },
   location: {
     label: 'Map', fields: [field('place', 'Address or coordinates', 'text', { placeholder: 'Kuala Lumpur, Malaysia' })],
     encode: v => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.place)}`,

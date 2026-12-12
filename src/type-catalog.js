@@ -8,11 +8,11 @@ import {
 import {
   faAmazon, faBitcoin, faDiscord, faEtsy, faFacebook, faGooglePlay, faInstagram, faLine,
   faLinkedin, faPaypal, faPix, faReddit, faSnapchat, faSoundcloud, faSpotify, faTelegram,
-  faTiktok, faVenmo, faWeixin, faWhatsapp, faXTwitter, faYoutube,
+  faTiktok, faVenmo, faWaze, faWeixin, faWhatsapp, faXTwitter, faYoutube,
 } from '@fortawesome/free-brands-svg-icons';
 
 const symbols = {
-  website: faGlobe, app: faGooglePlay, text: faList, whatsapp: faWhatsapp, location: faLocationDot,
+  website: faGlobe, app: faGooglePlay, text: faList, whatsapp: faWhatsapp, location: faLocationDot, waze: faWaze,
   wifi: faWifi, audio: faMusic, contact: faAddressCard, email: faAt, phone: faPhone,
   sms: faMessage, event: faCalendarDays, pdf: faFilePdf, image: faImage, video: faCirclePlay,
   social: faUsers, payment: faCreditCard, file: faFile, form: faClipboardCheck, menu: faList,
@@ -27,7 +27,7 @@ const symbols = {
   pix: faPix, multipayment: faCreditCard, coupon: faTicket, onlinebooking: faStore,
 };
 
-export const firstTypes = ['website', 'app', 'text', 'whatsapp', 'location', 'wifi', 'audio', 'contact'];
+export const firstTypes = ['website', 'app', 'text', 'whatsapp', 'location', 'waze', 'wifi', 'audio', 'contact'];
 
 export const linkedTypes = {
   youtube: ['YouTube', 'YouTube video or channel link'],
