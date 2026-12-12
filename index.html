@@ -121,20 +121,23 @@
         </section>
       </div>
     </div>
-    <section id="how" data-public-help class="info wrap">
-      <p class="eyebrow">HOW IT WORKS</p><h2>From content to code in three steps</h2>
-      <div class="info-grid">
-        <article><span data-icon="grid"></span><h3>Pick a QR type</h3><p>Choose what you want people to open when they scan.</p></article>
-        <article><span data-icon="edit"></span><h3>Add your details</h3><p>Enter your content and choose colors that suit your design.</p></article>
-        <article><span data-icon="download"></span><h3>Download and share</h3><p>Use PNG for everyday sharing or SVG for sharp printing at any size.</p></article>
-      </div>
-    </section>
-    <section id="faq" data-public-help class="faq wrap"><p class="eyebrow">FAQ</p><h2>Frequently asked questions</h2>
-      <details><summary>Is EasyQR free?</summary><p>Yes. Create a free account to use every QR type and download format, with no scan limits.</p></details>
-      <details><summary>Do EasyQR codes expire?</summary><p>EasyQR creates static codes that encode your content directly. The code itself does not expire. Links and hosted files remain accessible as long as their destination is available.</p></details>
-      <details><summary>Can I edit a QR code after downloading it?</summary><p>You can generate a new code with updated content. To change the destination of a printed code, use a URL you control and update that page or its redirect.</p></details>
-      <details><summary>Does EasyQR upload files or track scans?</summary><p>QR generation runs in your browser. Saving a QR code stores its encoded content in your account. For PDFs, images, audio and videos, provide a link to a file that recipients can access. EasyQR does not host those files or track scans.</p></details>
-    </section>
+    <div class="public-help-card wrap" data-public-help>
+      <section id="how" aria-labelledby="how-title">
+        <p class="eyebrow">HOW IT WORKS</p><h2 id="how-title">From content to code in three steps</h2>
+        <div class="info-grid">
+          <article><span data-icon="grid"></span><h3>Pick a QR type</h3><p>Choose what you want people to open when they scan.</p></article>
+          <article><span data-icon="edit"></span><h3>Add your details</h3><p>Enter your content and choose colors that suit your design.</p></article>
+          <article><span data-icon="download"></span><h3>Download and share</h3><p>Use PNG for everyday sharing or SVG for sharp printing at any size.</p></article>
+        </div>
+      </section>
+      <section id="faq" aria-labelledby="faq-title">
+        <p class="eyebrow">FAQ</p><h2 id="faq-title">Frequently asked questions</h2>
+        <details><summary>Is EasyQR free?</summary><p>Yes. Create a free account to use every QR type and download format, with no scan limits.</p></details>
+        <details><summary>Do EasyQR codes expire?</summary><p>EasyQR creates static codes that encode your content directly. The code itself does not expire. Links and hosted files remain accessible as long as their destination is available.</p></details>
+        <details><summary>Can I edit a QR code after downloading it?</summary><p>You can generate a new code with updated content. To change the destination of a printed code, use a URL you control and update that page or its redirect.</p></details>
+        <details><summary>Does EasyQR upload files or track scans?</summary><p>QR generation runs in your browser. Saving a QR code stores its encoded content in your account. For PDFs, images, audio and videos, provide a link to a file that recipients can access. EasyQR does not host those files or track scans.</p></details>
+      </section>
+    </div>
   </main>
   <footer><div class="wrap"><a class="brand" href="/"><span class="brand-icon" data-icon="qr"></span>Easy<span>QR</span></a><small>Copyright © 2027 Suresh Network</small></div></footer>
   <dialog id="account-dialog" aria-labelledby="account-title">

@@ -197,3 +197,104 @@ body:not(.has-session) .header :focus-visible {
     margin: -4% auto -8%;
   }
 }
+
+.public-help-card {
+  --help-padding: clamp(18px, 4vw, 44px);
+  margin-block: clamp(20px, 4vw, 48px);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--card-shadow);
+}
+
+.public-help-card section {
+  padding: var(--help-padding);
+  scroll-margin-top: 12px;
+}
+
+.public-help-card section + section {
+  border-top: 1px solid var(--border);
+}
+
+.public-help-card h2 {
+  margin: 7px 0 14px;
+  font-size: clamp(23px, 4vw, 31px);
+  letter-spacing: -.04em;
+}
+
+.public-help-card .eyebrow {
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .11em;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.info-grid article {
+  padding: 10px clamp(12px, 2.3vw, 24px);
+}
+
+.info-grid article:first-child { padding-inline-start: 0; }
+.info-grid article:last-child { padding-inline-end: 0; }
+.info-grid article + article { border-inline-start: 1px solid var(--border); }
+
+.info-grid article > span {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+  background: #eaf0fc;
+  color: var(--navy);
+}
+
+.info-grid article:nth-child(2) > span { background: #e8f7f5; color: #147266; }
+.info-grid article:nth-child(3) > span { background: #fff3db; color: #8a5a0d; }
+.info-grid h3 { margin: 8px 0 5px; font-size: 16px; }
+.info-grid p { color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+.public-help-card details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.public-help-card details + details {
+  border-top: 1px solid var(--border);
+}
+
+.public-help-card summary {
+  min-height: 44px;
+  padding: 12px 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.public-help-card details p {
+  max-width: 75ch;
+  margin: 0 0 14px;
+}
+
+@media (max-width: 640px) {
+  .public-help-card { border-radius: 20px; }
+
+  .info-grid { grid-template-columns: 1fr; }
+  .info-grid article {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3px 12px;
+    padding: 14px 0;
+  }
+
+  .info-grid article:first-child { padding-top: 5px; }
+  .info-grid article:last-child { padding-bottom: 0; }
+  .info-grid article + article { border-top: 1px solid var(--border); border-inline-start: 0; }
+  .info-grid article > span { grid-row: span 2; }
+  .info-grid h3 { margin: 0; }
+}
