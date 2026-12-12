@@ -59,7 +59,7 @@ connectWorkspace(request);
 function publishUser() {
   document.dispatchEvent(new CustomEvent('easyqr:session', { detail: user }));
 }
-get('gate-signin').addEventListener('click', () => open.click());
+get('landing-signup').addEventListener('click', () => showAccount('signup'));
 get('workspace-profile').addEventListener('click', () => open.click());
 get('workspace-admin').addEventListener('click', () => {
   open.click();
@@ -78,9 +78,12 @@ function setBusy(value) {
   form.setAttribute('aria-busy', String(value));
 }
 
-open.addEventListener('click', async () => {
-  showMode(user ? 'profile' : 'signin');
+async function showAccount(initialMode) {
+  if (dialog.open || busy) return;
+  showMode(user ? 'profile' : initialMode);
   dialog.showModal();
+  if (mode === 'signup') name.focus();
+  if (mode === 'signin') email.focus();
   if (user) return;
   setBusy(true);
   try {
@@ -92,7 +95,8 @@ open.addEventListener('click', async () => {
   } finally {
     setBusy(false);
   }
-});
+}
+open.addEventListener('click', () => showAccount('signin'));
 get('account-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => { password.value = ''; });
 
@@ -129,7 +133,10 @@ form.addEventListener('submit', async event => {
     showMode('profile');
     publishUser();
     if (saved) status('Profile saved.', true);
-    else dialog.close();
+    else {
+      dialog.close();
+      get('dashboard-title').focus();
+    }
   } catch (error) {
     status(error.message);
   } finally {

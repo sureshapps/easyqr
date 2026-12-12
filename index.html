@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f3f5fc">
+  <meta name="theme-color" content="#07396c">
   <meta name="description" content="Make free QR codes for links, Wi-Fi, contacts and more with EasyQR. Download PNG or SVG instantly.">
   <link rel="canonical" href="https://easyqr.my/">
   <title>EasyQR — Free QR Code Generator</title>
@@ -11,22 +11,31 @@
 <body>
   <header class="header"><div class="nav wrap">
     <a class="brand" href="/" aria-label="EasyQR home"><span class="brand-icon" data-icon="qr"></span>Easy<span>QR</span></a>
-    <nav aria-label="Main navigation"><a href="#generator">Generator</a><a href="#how" data-public-help>How it works</a><a href="#faq" data-public-help>FAQ</a></nav>
+    <nav aria-label="Main navigation">
+      <a href="#generator" id="header-generator" hidden>Generator</a>
+      <a href="#how" data-public-help>How it works</a>
+      <a href="#faq" data-public-help>FAQ</a>
+    </nav>
     <button type="button" class="nav-button" id="account-open" aria-haspopup="dialog">Sign in</button>
   </div></header>
   <main>
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <p class="hero-label">Free QR code generator</p>
-        <h1>Create a QR code</h1>
-        <p class="hero-description">Turn links, Wi-Fi, contacts and more into a QR code in seconds.</p>
+    <section id="sign-in-gate" class="landing-band" aria-labelledby="landing-title">
+      <div class="landing-hero wrap">
+        <div class="landing-copy">
+          <p class="landing-category">Free QR code generator</p>
+          <h1 id="landing-title"><span>QR codes</span><br>made easy.</h1>
+          <p class="landing-description">Turn links, Wi-Fi, contacts, and more into a QR code you can customize, download, and share.</p>
+          <div class="landing-actions">
+            <button class="landing-primary" id="landing-signup" type="button" aria-haspopup="dialog">
+              Create a free account <span data-icon="arrow"></span>
+            </button>
+            <a class="landing-secondary" href="#how">See how it works</a>
+          </div>
+        </div>
+        <div class="landing-visual" aria-hidden="true">
+          <img src="/src/assets/qr-phone.webp" alt="" width="800" height="800" fetchpriority="high">
+        </div>
       </div>
-      <div class="hero-icon" data-icon="qr" aria-hidden="true"></div>
-    </section>
-    <section class="wrap sign-in-gate" id="sign-in-gate">
-      <h2>Sign in to create a QR code</h2>
-      <p>Your workspace keeps your saved QR codes in one place.</p>
-      <button class="nav-button" id="gate-signin" type="button">Sign in or create an account</button>
     </section>
     <div class="dashboard wrap" id="dashboard" hidden>
       <aside class="dashboard-nav">
@@ -43,7 +52,7 @@
       </aside>
       <div class="dashboard-main">
         <section class="dashboard-overview" aria-labelledby="dashboard-title">
-          <h2 id="dashboard-title">Your QR workspace</h2>
+          <h1 id="dashboard-title" tabindex="-1">Your QR workspace</h1>
           <dl class="dashboard-counts">
             <div><dt>Saved codes</dt><dd id="qr-total">—</dd></div>
             <div><dt>Available</dt><dd id="qr-active">—</dd></div>

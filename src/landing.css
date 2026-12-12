@@ -1,0 +1,199 @@
+body:not(.has-session) .header {
+  background: #07396c;
+}
+
+body:not(.has-session) .header .brand,
+body:not(.has-session) .header nav a {
+  color: #f4fbff;
+}
+
+body:not(.has-session) .header .brand > span:last-child {
+  color: #95effc;
+}
+
+body:not(.has-session) .header nav a:hover {
+  color: #95effc;
+}
+
+body:not(.has-session) .header .brand-icon {
+  background: #0e6798;
+}
+
+body:not(.has-session) #account-open {
+  min-height: 44px;
+  min-width: 84px;
+  border-color: #70a9c7;
+  background: rgb(232 249 255 / 8%);
+  color: #fff;
+}
+
+body:not(.has-session) #account-open:hover {
+  background: rgb(232 249 255 / 20%);
+}
+
+body:not(.has-session) .header :focus-visible {
+  outline-color: #9bf5ff;
+}
+
+.landing-band {
+  padding: 8px 0 clamp(25px, 4vw, 55px);
+  background: radial-gradient(ellipse at 82% 67%, #107baa 0%, transparent 58%),
+    linear-gradient(180deg, #07396c, #084c87);
+}
+
+.landing-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr);
+  align-items: center;
+  min-height: 507px;
+  padding: clamp(28px, 5vw, 72px);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 48%);
+  border-radius: 27px;
+  background: radial-gradient(ellipse at 4% 0%, #f5fdff 0%, transparent 62%),
+    linear-gradient(113deg, #dff8ff 18%, #b9ecfa 54%, #21bce6 100%);
+  box-shadow: 0 20px 55px rgb(2 25 66 / 27%);
+}
+
+.landing-hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: -36% -14% -36% 48%;
+  background-image: linear-gradient(rgb(250 255 255 / 24%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(250 255 255 / 24%) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(115deg, transparent 14%, #000 75%);
+  transform: rotate(26deg);
+  pointer-events: none;
+  content: "";
+}
+
+.landing-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-category {
+  color: #164e71;
+  font-size: clamp(10px, 1.25vw, 12px);
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.landing-copy h1 {
+  margin: 14px 0 17px;
+  color: #0b2c54;
+  font-size: clamp(45px, 6.05vw, 84px);
+  font-weight: 850;
+  letter-spacing: -.068em;
+  line-height: .99;
+}
+
+.landing-copy h1 span {
+  color: #b93032;
+}
+
+.landing-description {
+  max-width: 33ch;
+  color: #284661;
+  font-size: clamp(15px, 1.55vw, 18px);
+  line-height: 1.58;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 17px;
+  margin-top: 25px;
+}
+
+.landing-primary, .landing-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.landing-primary {
+  padding: 10px 17px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(115deg, #07558d, #06728b);
+  color: #fff;
+  box-shadow: 0 10px 22px rgb(3 79 126 / 19%);
+}
+
+.landing-primary:hover {
+  background: linear-gradient(115deg, #064a7c, #055d76);
+}
+
+.landing-primary svg {
+  width: 16px;
+  height: 16px;
+}
+
+.landing-secondary {
+  color: #103d64;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+
+.landing-visual {
+  position: relative;
+  width: 116%;
+  margin-block: -13%;
+  margin-inline-start: -5%;
+}
+
+.landing-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 840px) {
+  .landing-hero {
+    min-height: 0;
+    padding: clamp(24px, 4.9vw, 47px);
+  }
+
+  .landing-copy h1 {
+    font-size: clamp(36px, 7vw, 59px);
+  }
+
+  .landing-actions {
+    gap: 4px 15px;
+    margin-top: 19px;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    border-radius: 22px;
+    background: radial-gradient(ellipse at 0% 6%, #f6fdff 0%, transparent 71%),
+      linear-gradient(152deg, #dff8ff 20%, #c1eefa 56%, #27c1e6 100%);
+  }
+
+  .landing-hero::after {
+    inset: 33% -30% -20% 5%;
+    background-size: 42px 42px;
+  }
+
+  .landing-copy h1 {
+    font-size: clamp(38px, 10vw, 62px);
+  }
+
+  .landing-visual {
+    width: min(100%, 360px);
+    margin: -4% auto -8%;
+  }
+}
