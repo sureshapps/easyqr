@@ -25,15 +25,26 @@ get('swatches').firstElementChild.click();
 
 const instructions = [
   get('instruction').textContent,
-  'Enter the details people should receive when they scan. For a menu or PDF, paste a public link to the file.',
-  'Select Generate QR code to open Customize. Choose colors and shapes or add your logo. Keep the code dark against a light background for easy scanning.',
-  'Test your code with your camera. Download PNG for screens or SVG for printing.',
+  'Enter your website URL, then select Generate QR code to see the preview.',
+  'Choose colors, adjust the dots or add a logo. Scan the preview to test it, then download a PNG for screens or an SVG for print.',
 ];
+const walkthrough = document.querySelector('.walkthrough');
+const screens = walkthrough.querySelectorAll('picture');
+// Align the generator card below the workspace overview in each screenshot.
+const alignScreen = () => {
+  const image = walkthrough.querySelector('picture:not([hidden]) img');
+  const offset = matchMedia('(max-width: 750px)').matches ? 580 / 410 : 376 / 1340;
+  walkthrough.scrollTop = image.clientWidth * offset;
+};
+const observer = new ResizeObserver(alignScreen);
+screens.forEach(screen => observer.observe(screen.querySelector('img')));
 const steps = document.querySelectorAll('#how .steps button');
 steps.forEach((step, index) => {
   step.onclick = () => {
     steps.forEach(item => item.setAttribute('aria-pressed', String(item === step)));
     get('instruction').textContent = instructions[index];
+    screens.forEach((screen, i) => { screen.hidden = i !== index; });
+    alignScreen();
   };
 });
 

@@ -47,9 +47,22 @@
         <div class="row start"><h2>Make your first QR code</h2><button class="cta" data-signup>Create a free account <span data-icon="arrow"></span></button></div>
         <div class="row guide"><h2>How it works</h2><p id="instruction" aria-live="polite">Choose a QR type for what you want to share, such as a website, a file link, or a Wi-Fi network.</p></div>
         <div class="steps" role="group" aria-label="Generator walkthrough">
-          <button aria-pressed="true">Pick a type</button><button aria-pressed="false">Add details</button><button aria-pressed="false">Customize</button><button aria-pressed="false">Download</button>
+          <button aria-pressed="true">Pick a type</button><button aria-pressed="false">Add details</button><button aria-pressed="false">Customize &amp; download</button>
         </div>
-        <figure><img src="/src/assets/editor.png" width="1058" height="480" loading="lazy" alt="EasyQR type picker with website, Wi-Fi, contact and other QR options"></figure>
+        <figure class="walkthrough" tabindex="0" aria-label="Scrollable workspace example">
+          <picture>
+            <source media="(max-width: 750px)" srcset="/src/assets/editor-mobile.png">
+            <img src="/src/assets/editor.png" loading="lazy" alt="Choose QR code type with Website highlighted">
+          </picture>
+          <picture hidden>
+            <source media="(max-width: 750px)" srcset="/src/assets/content-mobile.png">
+            <img src="/src/assets/content.png" loading="lazy" alt="Website URL field and Generate QR code button">
+          </picture>
+          <picture hidden>
+            <source media="(max-width: 750px)" srcset="/src/assets/customize-mobile.png">
+            <img src="/src/assets/customize.png" loading="lazy" alt="Customize settings, QR preview, PNG and SVG downloads and Save to library">
+          </picture>
+        </figure>
       </div></section>
       <section id="types-demo" class="pattern"><div class="wrap">
         <h2>What will you share?</h2><p>Choose a format to start with after you sign in.</p>
