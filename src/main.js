@@ -1,3 +1,4 @@
+import { checkExport } from './scan.js';
 import { wazeLink } from './waze.js';
 import { firstTypes, linkedTypes, typeTile } from './type-catalog.js';
 import { request } from './api-client.js';
@@ -387,7 +388,6 @@ async function download(format) {
     const blob = format === 'svg'
       ? new Blob([markup], { type: 'image/svg+xml' })
       : await rasterize(markup, format, design);
-    const { checkExport } = await import('./scan.js');
     const matches = await checkExport(blob, payload);
     if (preview !== currentPreview) return;
     if (!matches) throw new Error('Scan check failed. Try a smaller logo, square dots, a dark foreground and a white background.');
