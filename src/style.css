@@ -1,7 +1,7 @@
 :root {
   font-family: "DM Sans Variable", system-ui, sans-serif;
   color: #082e52;
-  background: #07396c;
+  background: #fff;
   --surface: linear-gradient(125deg, #f6fdff, #dcf7ff);
   font-synthesis: none;
   --muted: #395a72;
@@ -20,11 +20,9 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(ellipse at 82% 67%, #107baa, transparent 58%),
-    linear-gradient(#07396c, #084c87);
+  background: #fff;
 }
 main { flex: 1; }
-body.has-session { background: #fff; }
 .has-session main { padding-top: 12px; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; }
