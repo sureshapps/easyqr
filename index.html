@@ -12,7 +12,7 @@
   <header class="header"><div class="nav wrap">
     <a class="brand" href="/" aria-label="EasyQR home"><span class="brand-icon" data-icon="qr"></span>Easy<span>QR</span></a>
     <nav class="public-links"><a href="#types-demo">QR types</a><a href="#features">Features</a><a href="#faq">Support</a></nav>
-    <div class="actions"><button type="button" class="nav-button" id="account-open" aria-haspopup="dialog">Sign in</button>
+    <div class="actions"><button type="button" class="nav-button" id="account-open">Sign in</button>
     <button class="cta public-only" data-signup>Sign up free</button></div>
   </div></header>
   <main>
@@ -80,11 +80,75 @@
           <a href="#dashboard">Overview</a>
           <a href="#generator">Create QR code</a>
           <a href="#qr-library">Saved QR codes</a>
-          <button type="button" id="workspace-profile">My profile</button>
+          <a href="#profile" id="workspace-profile">My profile</a>
           <button type="button" id="workspace-admin" hidden>Manage users</button>
           <button type="button" id="workspace-admin-qr" hidden>Manage QR codes</button>
+          <a class="privileged" href="#analytics">Analytics</a>
+          <a class="privileged" href="#audit">Audit log</a>
+          <a href="#security">Settings</a>
+          <button id="logout">Sign out</button>
         </nav>
+        <div class="privileged health"><strong>System status</strong><p id="health">Checking database…</p></div>
       </aside>
+      <section class="panel-page" id="profile" hidden>
+        <h1>My profile</h1><p>Manage your personal details and account security.</p>
+        <div class="profile-grid">
+          <form id="personal" class="box">
+            <h2>Personal information</h2>
+            <div class="photo"><div id="avatar"></div><div>
+              <button type="button" class="outline" id="pick-photo">Change photo</button>
+              <input type="file" id="photo" accept="image/jpeg,image/png" hidden>
+              <p>JPG or PNG, up to 2 MB</p>
+            </div></div>
+            <div class="fields">
+              <label>Full name<input name="name" maxlength="80" required autocomplete="name"></label>
+              <label>Username<input name="username" maxlength="40" minlength="2" autocomplete="username"></label>
+              <label>Email address<input name="email" readonly type="email"></label>
+              <label>Phone number<input name="phone" type="tel" maxlength="32" autocomplete="tel"></label>
+              <label>Time zone<select name="timezone"></select></label>
+              <label>Bio<textarea name="bio" maxlength="500" rows="2"></textarea></label>
+            </div>
+            <div class="actions"><button type="button" id="cancel-profile" class="outline">Cancel</button><button class="cta">Save changes</button></div>
+            <p role="status" id="profile-message"></p>
+          </form>
+          <div>
+            <section class="box" id="security">
+              <h2>Account security</h2>
+              <div class="line"><div><strong>Password</strong><p>••••••••</p></div><button class="outline" id="change-pass">Change password</button></div>
+              <div class="line"><div><strong>Two-factor authentication</strong><p>Use an authenticator app.</p></div><button role="switch" aria-checked="false" aria-label="Two-factor authentication" id="factor"></button></div>
+              <form id="secure-form" hidden>
+                <div id="enroll" hidden><p>Scan in your authenticator app. Store the setup key somewhere safe in case you lose your phone.</p><img alt="Authenticator setup code"><code></code></div>
+                <label>Current password<input type="password" name="current" autocomplete="current-password" required maxlength="512"></label>
+                <label>New password<input type="password" name="next" minlength="12" placeholder="At least 12 characters" autocomplete="new-password" required maxlength="512"></label>
+                <label>Authenticator code<input name="otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required></label>
+                <small>Other sessions will be signed out.</small>
+                <div class="actions"><button type="button" id="cancel-security" class="outline">Cancel</button><button class="cta">Confirm</button></div>
+              </form>
+              <p id="secure-message" role="status"></p>
+            </section>
+            <section class="box"><h2>Workspace details</h2><div class="line">Role <strong id="role"></strong></div><div class="line">Account status <strong class="active">Active</strong></div></section>
+          </div>
+        </div>
+      </section>
+      <section class="panel-page" id="reports" hidden>
+        <div class="row"><h1 id="report-title" tabindex="-1">Admin dashboard</h1><div class="actions">
+          <select id="period" aria-label="Reporting period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
+          <button class="cta" id="export">Export report</button>
+        </div></div>
+        <p id="report-message" role="status"></p>
+        <div id="report-content" hidden>
+          <div id="metrics"></div>
+          <div class="charts">
+            <section class="box"><h2>QR save activity</h2><p id="comparison"></p><div id="trend"></div></section>
+            <section class="box"><h2>QR codes by type</h2><div id="breakdown"></div></section>
+          </div>
+          <div class="charts lower">
+            <section class="box"><div class="row"><h2>Latest QR codes</h2><button class="more" id="all-codes">View all →</button></div><div id="latest"></div></section>
+            <section class="box"><h2>Recent activity</h2><div id="events"></div></section>
+          </div>
+        </div>
+      </section>
+      <section class="panel-page box" id="audit" hidden><h1>Audit log</h1><p>Latest 100 administrator actions</p><div id="audit-list"></div></section>
       <div class="dashboard-main">
         <section class="dashboard-overview" aria-labelledby="dashboard-title">
           <h1 id="dashboard-title" tabindex="-1">Your QR workspace</h1>
@@ -183,19 +247,15 @@
         <label for="account-password">Password</label>
         <input id="account-password" name="password" type="password" maxlength="512" autocomplete="current-password" required>
       </div>
-      <div class="field" id="account-bio-field" hidden>
-        <label for="account-bio">Bio <small>(optional)</small></label>
-        <textarea id="account-bio" name="bio" maxlength="500" rows="3"></textarea>
-      </div>
+      <div class="field" id="otp-field" hidden><label for="login-otp">Authenticator code</label><input id="login-otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
       <button type="submit" class="generate" id="account-submit">Sign in</button>
     </form>
     <p class="message" id="account-message" role="status"></p>
     <button type="button" class="more" id="account-switch">Create an account</button>
-    <button type="button" class="more" id="admin-open" aria-haspopup="dialog" hidden>Admin dashboard</button>
   </dialog>
   <dialog id="admin-dialog" aria-labelledby="admin-title">
     <div class="account-heading">
-      <h2 id="admin-title">Admin dashboard</h2>
+      <h2 id="admin-title">Manage users</h2>
       <button class="nav-button" id="admin-close" type="button">Close</button>
     </div>
     <dl class="admin-counts" id="admin-counts" hidden>

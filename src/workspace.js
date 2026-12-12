@@ -134,6 +134,7 @@ export function connectWorkspace(request) {
     get('workspace-user').textContent = user?.name || '';
     get('workspace-admin').hidden = get('workspace-admin-qr').hidden = user?.role !== 'admin';
     if (!user || changedAccount) {
+      adminView = false;
       revision++;
       list.replaceChildren();
       get('qr-activity').replaceChildren();
@@ -142,8 +143,13 @@ export function connectWorkspace(request) {
       if (user) view(false);
     }
   });
-  dashboard.querySelector('a[href="#qr-library"]').addEventListener('click', () => view(false));
+  dashboard.querySelector('a[href="#qr-library"]').addEventListener('click', () => {
+    view(false);
+    get('workspace-admin-qr').removeAttribute('aria-current');
+    dashboard.querySelector('a[href="#qr-library"]').setAttribute('aria-current','page');
+  });
   get('workspace-admin-qr').addEventListener('click', () => {
+    document.dispatchEvent(new Event("easyqr:manage"));
     view(true);
     library.scrollIntoView();
   });

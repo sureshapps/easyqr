@@ -27,7 +27,7 @@ export function validId(value) {
   return typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value) && BigInt(value) <= 9223372036854775807n;
 }
 
-export async function manageAccount(db, action, userId) {
+export async function manageAccount(db, action, userId, actor) {
   return transaction(db, async connection => {
     const { rows: [target] } = await connection.query('SELECT role FROM easyqr.users WHERE id = $1 FOR UPDATE', [userId]);
     if (!target) return 'missing';
@@ -40,6 +40,7 @@ export async function manageAccount(db, action, userId) {
     } else {
       await connection.query('DELETE FROM easyqr.sessions WHERE user_id = $1', [userId]);
     }
+    await connection.query('INSERT INTO easyqr.audit(actor,event,target) VALUES ($1,$2,$3)', [actor,action,userId]);
     return 'ok';
   });
 }

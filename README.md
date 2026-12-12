@@ -21,7 +21,7 @@ The QR designer controls image dimensions, margins, dot and corner styles, color
 
 Sign in to use the generator. Account data lives in the private `easyqr` schema in Supabase Postgres. EasyQR retains its own sign-in, password hashes, sessions, and profiles.
 
-1. In your Supabase project's **SQL Editor**, run [database/schema.sql](database/schema.sql).
+1. In your Supabase project's **SQL Editor**, run [database/schema.sql](database/schema.sql), then [database/003_profile.sql](database/003_profile.sql).
 2. In Supabase **Connect**, copy the **Transaction pooler** Postgres URI (port 6543). Replace its password placeholder with your database password, URL-encoded if it contains reserved characters.
 3. In Vercel, save the URI as a sensitive, server-side **Production** variable named `DATABASE_URL`, then redeploy. Use `DATABASE_CA_CERT` only if your database endpoint requires a custom CA. The previous MySQL `DB_*` variables can be removed from this project after the cutover.
 
@@ -41,10 +41,18 @@ SET role = 'admin'
 WHERE email = 'owner@example.com';
 ```
 
-Refresh EasyQR and open **My profile → Admin dashboard**.
+Refresh EasyQR. Administrators land on the admin dashboard. Use **Overview** to return to it.
 
 ### QR workspace
 
 For an existing Supabase database, run [database/002_qr_library.sql](database/002_qr_library.sql) to add the saved QR library. The full schema already includes this table for new databases.
 
 Users sign in before creating a QR code. Generation and downloads still run in the browser. Choosing **Save to library** stores the name and encoded content, and opening a saved code applies the current design. The dashboard charts saved records, and archiving keeps a record available for recovery. Administrators can restrict and restore access to saved records across accounts, with no access to encoded contents through the admin panel. Restricting a record affects EasyQR access to it. A static code already downloaded or printed remains scannable.
+
+### Profile and admin upgrade
+
+Existing installations with the QR library should run [003_profile.sql](database/003_profile.sql) once in Supabase SQL Editor before deploying. The migration adds optional user fields, an encrypted authenticator secret, a replay counter, and an administrator audit table. It preserves existing accounts and QR records.
+
+The sign-in email remains read-only. To enable two-factor authentication, open **My profile**, scan the setup code with an authenticator app, and confirm with your current password and a fresh code. Store the setup key safely. Changing a password or two-factor setting signs out other sessions. If you lose the app, restore the saved key in an authenticator app.
+
+Admin metrics show current totals. The activity chart compares QR saves across the selected period and the preceding period. The CSV includes registrations and saves. Static QR scans are not tracked. The audit page shows the last 100 user moderation and QR restriction actions since this upgrade.

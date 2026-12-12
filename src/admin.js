@@ -4,10 +4,10 @@ const actions = {
   admin_revoke: { label: 'Revoke sessions', prompt: 'Sign this account out everywhere?', done: 'Sessions revoked.' },
 };
 
-export function connectAdmin(request, profileDialog) {
+export function connectAdmin(request) {
   const get = id => document.getElementById(id);
   const dialog = get('admin-dialog');
-  const opener = get('admin-open');
+  const opener = get('workspace-admin');
   const search = get('admin-search');
   const query = get('admin-query');
   const message = get('admin-message');
@@ -101,7 +101,6 @@ export function connectAdmin(request, profileDialog) {
 
   opener.addEventListener('click', () => {
     if (busy) return;
-    profileDialog.close();
     filter = query.value = '';
     history = [null];
     nextCursor = null;

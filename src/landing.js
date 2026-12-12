@@ -49,6 +49,7 @@ for (const [key, label] of Object.entries({ website: 'Website', wifi: 'Wi-Fi', w
 }
 get('account-dialog').addEventListener('close', () => {
   if (pendingType && document.body.classList.contains('has-session')) {
+    location.hash = "generator";
     document.querySelector(`.type[data-type="${pendingType}"]`).click();
     get('generator').scrollIntoView();
   }

@@ -1,156 +1,85 @@
 import { request } from './api-client.js';
 import { connectAdmin } from './admin.js';
 import { connectWorkspace } from './workspace.js';
+import { connectPages } from './pages.js';
+import './pages.css';
 
 const get = id => document.getElementById(id);
 const dialog = get('account-dialog');
-const open = get('account-open');
-const adminOpen = get('admin-open');
 const form = get('account-form');
-const name = get('account-name');
-const email = get('account-email');
-const password = get('account-password');
-const bio = get('account-bio');
-const submit = get('account-submit');
-const switchMode = get('account-switch');
 const message = get('account-message');
+const open = get('account-open');
 let user;
-let mode = 'signin';
-let busy = false;
+let signup = false;
 
-function status(text = '', ok = false) {
-  message.textContent = text;
-  message.classList.toggle('success', ok);
-}
-
-function showMode(next) {
-  mode = next;
-  const signup = mode === 'signup';
-  const profile = mode === 'profile';
-  const title = profile ? 'Your profile' : signup ? 'Create an account' : 'Sign in';
-  get('account-title').textContent = title;
-  submit.textContent = profile ? 'Save profile' : title;
-  switchMode.textContent = profile ? 'Sign out' : signup ? 'Already have an account? Sign in' : 'Create an account';
-  get('account-name-field').hidden = !signup && !profile;
-  get('account-password-field').hidden = profile;
-  get('account-bio-field').hidden = !profile;
-  name.required = signup || profile;
-  email.readOnly = profile;
-  password.disabled = profile;
-  password.required = !profile;
-  password.minLength = signup ? 12 : 0;
-  password.autocomplete = signup ? 'new-password' : 'current-password';
-  password.value = '';
-  if (profile) {
-    name.value = user.name;
-    email.value = user.email;
-    bio.value = user.bio;
-  }
-  open.textContent = user ? 'My profile' : 'Sign in';
-  adminOpen.hidden = !profile || user?.role !== 'admin';
-  status();
-}
-
-async function account(body) {
-  return (await request(body)).user;
-}
-connectAdmin(request, dialog);
+connectAdmin(request);
 connectWorkspace(request);
-function publishUser() {
-  document.dispatchEvent(new CustomEvent('easyqr:session', { detail: user }));
-}
-document.querySelectorAll('[data-signup]').forEach(button => {
-  button.addEventListener('click', () => showAccount('signup'));
-});
-get('workspace-profile').addEventListener('click', () => open.click());
-get('workspace-admin').addEventListener('click', () => {
-  open.click();
-  adminOpen.click();
-});
-document.addEventListener('easyqr:expired', () => {
-  user = null;
-  showMode('signin');
-  publishUser();
-});
+connectPages(setUser);
 
-function setBusy(value) {
-  busy = value;
-  submit.disabled = value;
-  switchMode.disabled = value;
-  form.setAttribute('aria-busy', String(value));
+function setUser(current) {
+  user = current;
+  open.textContent = user ? 'My profile' : 'Sign in';
+  document.dispatchEvent(new CustomEvent('easyqr:session', { detail: current }));
 }
-
-async function showAccount(initialMode) {
-  if (dialog.open || busy) return;
-  showMode(user ? 'profile' : initialMode);
-  dialog.showModal();
-  if (mode === 'signup') name.focus();
-  if (mode === 'signin') email.focus();
-  if (user) return;
-  setBusy(true);
-  try {
-    user = await account();
-    if (user) showMode('profile');
-    publishUser();
-  } catch (error) {
-    status(error.message);
-  } finally {
-    setBusy(false);
-  }
+function mode(register) {
+  signup = register;
+  const title = signup ? 'Create an account' : 'Sign in';
+  get('account-title').textContent = get('account-submit').textContent = title;
+  get('account-switch').textContent = signup ? 'Already have an account? Sign in' : 'Create an account';
+  get('account-name-field').hidden = !signup;
+  get('account-name').required = signup;
+  get('account-password').minLength = signup ? 12 : 0;
+  get('account-password').autocomplete = signup ? 'new-password' : 'current-password';
+  get('account-password').value = get('login-otp').value = message.textContent = '';
+  get('otp-field').hidden = true;
+  get(signup ? 'account-name' : 'account-email').focus();
 }
-open.addEventListener('click', () => showAccount('signin'));
-get('account-close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => { password.value = ''; });
-
-switchMode.addEventListener('click', async () => {
-  if (busy) return;
-  if (mode !== 'profile') {
-    showMode(mode === 'signin' ? 'signup' : 'signin');
-    (mode === 'signup' ? name : email).focus();
+function showAccount(register) {
+  if (user) {
+    location.hash = 'profile';
     return;
   }
-  setBusy(true);
-  status();
-  try {
-    user = await account({ action: 'signout' });
-    form.reset();
-    showMode('signin');
-    status('Signed out.', true);
-    publishUser();
-  } catch (error) {
-    status(error.message);
-  } finally {
-    setBusy(false);
-  }
+  dialog.showModal();
+  mode(register);
+}
+document.querySelectorAll('[data-signup]').forEach(button => {
+  button.onclick = () => showAccount(true);
 });
+open.onclick = () => showAccount(false);
+get('account-switch').onclick = () => mode(!signup);
+get('account-close').onclick = () => dialog.close();
+dialog.onclose = () => form.reset();
+document.addEventListener('easyqr:expired', () => setUser(null));
+get('logout').onclick = async () => {
+  try {
+    await request({action:'signout'});
+    history.replaceState(null, '', location.pathname);
+    setUser(null);
+    window.scrollTo(0, 0);
+  } catch (error) { alert(error.message); }
+};
 
-form.addEventListener('submit', async event => {
+form.onsubmit = async event => {
   event.preventDefault();
-  if (busy) return;
-  setBusy(true);
-  status();
+  const controls = [get('account-submit'),get('account-switch'),get('account-close')];
+  controls.forEach(el => el.disabled = true);
   try {
-    user = await account({ action: mode, ...Object.fromEntries(new FormData(form)) });
-    const saved = mode === 'profile';
-    showMode('profile');
-    publishUser();
-    if (saved) status('Profile saved.', true);
-    else {
-      dialog.close();
-      get('dashboard-title').focus();
-    }
+    const result = await request({ action: signup ? 'signup' : 'signin', ...Object.fromEntries(new FormData(form)) });
+    dialog.close();
+    history.replaceState(null, '', '#dashboard');
+    setUser(result.user);
+    get(user.role === 'admin' ? 'report-title' : 'dashboard-title').focus();
   } catch (error) {
-    status(error.message);
+    message.textContent = error.message;
+    if (error.message.includes('authenticator')) {
+      get('otp-field').hidden = false;
+      get('login-otp').select();
+    }
   } finally {
-    setBusy(false);
+    controls.forEach(el => el.disabled = false);
   }
-});
+};
 
-// Reflect a returning user's session in the header before they open the dialog.
-account().then(current => {
-  if (current && !dialog.open) {
-    user = current;
-    open.textContent = 'My profile';
-    publishUser();
-  }
+request().then(({user: current}) => {
+  if (current && !user && !dialog.open) setUser(current);
 }).catch(() => {});

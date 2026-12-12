@@ -1,3 +1,4 @@
+import { transaction } from "./database.js";
 import { validId } from './admin.js';
 
 export const qrActions = new Set([
@@ -60,9 +61,14 @@ export async function qrAction(db, user, { action, id, before, title, type, payl
   const column = admin ? 'restricted_at' : 'archived_at';
   const restore = action.endsWith('restore');
   const args = admin ? [id] : [id, user.id];
-  const { rowCount } = await db.query(
+  const update = client => client.query(
     `UPDATE easyqr.qr_codes SET ${column} = ${restore ? 'NULL' : 'COALESCE(' + column + ', CURRENT_TIMESTAMP)'}
      WHERE id = $1${admin ? '' : ' AND user_id = $2'}`, args,
   );
+  const { rowCount } = admin ? await transaction(db, async client => {
+    const result = await update(client);
+    if (result.rowCount) await client.query('INSERT INTO easyqr.audit(actor,event,target) VALUES ($1,$2,$3)', [user.id, action, id]);
+    return result;
+  }) : await update(db);
   return rowCount ? success({ ok: true }) : failure(404, 'QR code not found.');
 }
