@@ -207,7 +207,7 @@ export default async function account(req, res) {
     throw new RequestError(400, 'Unknown account action.');
   } catch (error) {
     if (error instanceof RequestError) return send(error.status, { error: error.message });
-    console.error('Account database operation failed:', error.code || (error.message === 'DATABASE_NOT_CONFIGURED' ? error.message : 'UNKNOWN'));
+    console.error('Account database operation failed:', error.code || 'UNKNOWN');
     return send(503, { error: 'Accounts are temporarily unavailable. Try again later.' });
   }
 }

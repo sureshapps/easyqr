@@ -29,6 +29,17 @@ For local development, copy `.env.example` to `.env.local`, fill in the variable
 
 Authentication uses hashed passwords and server-side sessions that expire after seven days. To reclaim storage periodically, delete rows in `easyqr_sessions` and `easyqr_auth_limits` where `expires_at <= UTC_TIMESTAMP()`.
 
+If the account form says accounts are temporarily unavailable, open **Vercel → Logs**, filter for `/api/account`, and look for `Account database operation failed` after submitting the form. The server logs an error code while the form displays a generic message.
+
+| Log code | What to check |
+| --- | --- |
+| `DATABASE_NOT_CONFIGURED` | Set `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` for the deployment's environment, then redeploy. |
+| `DATABASE_TLS_HOST_REQUIRED` | For an IP in `DB_HOST`, set `DB_TLS_HOST` to the database certificate's DNS name. |
+| `DATABASE_INVALID_PORT` | Use the database's numeric TCP port, usually 3306. |
+| `ECONNREFUSED` or `ETIMEDOUT` | Ask the database host to confirm the MySQL listener and which Vercel outbound connections it permits. |
+| `ER_ACCESS_DENIED_ERROR` or `ER_DBACCESS_DENIED_ERROR` | Check the MySQL credentials and that the database user has permission from the connecting host. |
+| `ER_BAD_FIELD_ERROR` or `ER_NO_SUCH_TABLE` | Verify that the deployment points to the EasyQR database and that both SQL files were applied. |
+
 ### Create the first administrator
 
 Create an EasyQR account with your own email and password and confirm you can sign in to it. In phpMyAdmin, select the EasyQR database and open the SQL tab. Replace the example email below with the address of the account you just created, then run:
