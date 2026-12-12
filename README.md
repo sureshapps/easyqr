@@ -56,3 +56,9 @@ Existing installations with the QR library should run [003_profile.sql](database
 The sign-in email remains read-only. To enable two-factor authentication, open **My profile**, scan the setup code with an authenticator app, and confirm with your current password and a fresh code. Store the setup key safely. Changing a password or two-factor setting signs out other sessions. If you lose the app, restore the saved key in an authenticator app.
 
 Admin metrics show current totals. The activity chart compares QR saves across the selected period and the preceding period. The CSV includes registrations and saves. Static QR scans are not tracked. The audit page shows the last 100 user moderation and QR restriction actions since this upgrade.
+
+### New account email verification
+
+Verify your sending domain in Resend. In Vercel, set the server-side environment variables `RESEND_API_KEY` (a sending key) and `EMAIL_FROM` (for example `EasyQR <verify@easyqr.my>`), then redeploy. For local development use .env.local. Never prefix these variables with VITE_. Without email delivery, new signups are blocked. Existing sign-in and authenticator settings are unchanged.
+
+Signup sends a six-digit code. A new user and session are created only after verification. Codes expire after 10 minutes. Resending starts a new challenge in the dialog. The existing easyqr.auth_limits table holds expiring hashes and limits requests to three emails per address per 15 minutes.

@@ -1,3 +1,4 @@
+import { sendVerification, consumeVerification } from '../server/verification.js';
 import { libraryExists, setupLibrary } from '../server/library-setup.js';
 import { report } from '../server/report.js';
 import { checkCode, seal, unseal } from '../server/security.js';
@@ -125,19 +126,33 @@ function profile(body) {
 }
 
 async function authenticate(db, req, res, body) {
-  const registering = body.action === 'signup';
+  const registering = body.action !== 'signin';
   const { email, password } = credentials(body, registering);
   const address = process.env.VERCEL ? req.headers['x-vercel-forwarded-for'] : req.socket.remoteAddress;
   await limit(db, `address:${address || 'unknown'}`, 60);
-  await limit(db, `email:${email}`, 12);
+  await limit(db, `${registering ? 'registration' : 'email'}:${email}`, 12);
+  if (registering && /[<>,;"]/.test(email)) throw new RequestError(400, 'Enter a single email address.');
 
   let user;
   let token;
   if (registering) {
     const { name, bio } = profile(body);
+    if (body.action === 'signup') {
+      await limit(db, 'send:' + email, 3);
+      await limit(db, 'sender:' + (address || 'unknown'), 15);
+      const existing = await db.query('SELECT 1 FROM easyqr.users WHERE email=$1', [email]);
+      if (existing.rowCount) throw new RequestError(409, 'An account already uses this email. Try signing in.');
+      const challenge = await sendVerification(db, email);
+      if (!challenge) throw new RequestError(503, 'Could not send the verification email. Please try again later.');
+      return { challenge };
+    }
+    if (body.action !== 'verify_signup') throw new RequestError(400, 'Invalid registration action.');
     const passwordHash = await hashPassword(password);
     try {
       ({ user, token } = await transaction(db, async connection => {
+        if (!await consumeVerification(connection, email, body.challenge, body.code)) {
+          throw new RequestError(400, 'Incorrect or expired code. Enter the latest code or request a new one.');
+        }
         const { rows: [created] } = await connection.query(
           'INSERT INTO easyqr.users (email, name, bio, password_hash) VALUES ($1, $2, $3, $4) RETURNING id', [email, name, bio, passwordHash],
         );
@@ -191,8 +206,9 @@ export default async function account(req, res) {
     }
     const body = await readBody(req);
     operation = body.action;
-    if (body.action === 'signup' || body.action === 'signin') {
-      return send(body.action === 'signup' ? 201 : 200, { user: await authenticate(database(), req, res, body) });
+    if (body.action === 'signup') return send(202, await authenticate(database(), req, res, body));
+    if (body.action === 'verify_signup' || body.action === 'signin') {
+      return send(body.action === 'verify_signup' ? 201 : 200, { user: await authenticate(database(), req, res, body) });
     }
     if (body.action === 'signout') {
       if (hash) await database().query('DELETE FROM easyqr.sessions WHERE token_hash = $1', [hash]);

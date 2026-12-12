@@ -11,6 +11,25 @@ const message = get('account-message');
 const open = get('account-open');
 let user;
 let signup = false;
+let challenge;
+const code = get('email-code');
+const resend = get('resend-code');
+
+function verification(value) {
+  challenge = value;
+  const verifying = Boolean(value);
+  get('verification-field').hidden = code.disabled = !verifying;
+  get('account-email').readOnly = verifying;
+  get('account-name-field').hidden = !signup || verifying;
+  get('account-password-field').hidden = verifying;
+  code.value = '';
+  if (verifying) {
+    get('account-title').textContent = 'Verify your email';
+    get('account-submit').textContent = 'Verify and create account';
+    get('account-switch').textContent = 'Edit account details';
+    code.focus();
+  }
+}
 
 connectAdmin(request);
 connectWorkspace(request);
@@ -23,6 +42,7 @@ function setUser(current) {
 }
 function mode(register) {
   signup = register;
+  verification(null);
   const title = signup ? 'Create an account' : 'Sign in';
   get('account-title').textContent = get('account-submit').textContent = title;
   get('account-switch').textContent = signup ? 'Already have an account? Sign in' : 'Create an account';
@@ -46,9 +66,15 @@ document.querySelectorAll('[data-signup]').forEach(button => {
   button.onclick = () => showAccount(true);
 });
 open.onclick = () => showAccount(false);
-get('account-switch').onclick = () => mode(!signup);
+get('account-switch').onclick = () => mode(challenge ? true : !signup);
 get('account-close').onclick = () => dialog.close();
-dialog.onclose = () => form.reset();
+dialog.onclose = () => {
+  form.reset();
+  verification(null);
+};
+dialog.oncancel = event => {
+  if (get('account-submit').disabled) event.preventDefault();
+};
 document.addEventListener('easyqr:expired', () => setUser(null));
 get('logout').onclick = async () => {
   try {
@@ -59,18 +85,34 @@ get('logout').onclick = async () => {
   } catch (error) { alert(error.message); }
 };
 
-form.onsubmit = async event => {
+form.onsubmit = event => {
   event.preventDefault();
-  const controls = [get('account-submit'),get('account-switch'),get('account-close')];
+  submitAccount(signup ? (challenge ? 'verify_signup' : 'signup') : 'signin');
+};
+resend.onclick = () => submitAccount('signup');
+
+async function submitAccount(action) {
+  if (get('account-submit').disabled) return;
+  message.classList.remove('success');
+  message.textContent = '';
+  const controls = [resend,get('account-submit'),get('account-switch'),get('account-close')];
   controls.forEach(el => el.disabled = true);
   try {
-    const result = await request({ action: signup ? 'signup' : 'signin', ...Object.fromEntries(new FormData(form)) });
+    const fields = Object.fromEntries(new FormData(form));
+    const result = await request({ action, challenge, ...fields });
+    if (action === 'signup') {
+      verification(result.challenge);
+      message.classList.add('success');
+      message.textContent = 'Code sent to ' + fields.email;
+      return;
+    }
     dialog.close();
     history.replaceState(null, '', '#dashboard');
     setUser(result.user);
     get(user.role === 'admin' ? 'report-title' : 'dashboard-title').focus();
   } catch (error) {
     message.textContent = error.message;
+    if (challenge) code.select();
     if (error.message.includes('authenticator')) {
       get('otp-field').hidden = false;
       get('login-otp').select();
