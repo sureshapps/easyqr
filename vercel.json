@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/account.js": {
+      "includeFiles": "database/002_qr_library.sql"
+    }
+  }
+}

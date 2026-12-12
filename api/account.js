@@ -1,3 +1,4 @@
+import { libraryExists, setupLibrary } from '../server/library-setup.js';
 import { report } from '../server/report.js';
 import { checkCode, seal, unseal } from '../server/security.js';
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
@@ -177,6 +178,7 @@ export default async function account(req, res) {
     res.end(JSON.stringify(data));
   };
 
+  let operation;
   try {
     const hash = sessionHash(req);
     if (req.method === 'GET') {
@@ -188,6 +190,7 @@ export default async function account(req, res) {
       throw new RequestError(405, 'Method not allowed.');
     }
     const body = await readBody(req);
+    operation = body.action;
     if (body.action === 'signup' || body.action === 'signin') {
       return send(body.action === 'signup' ? 201 : 200, { user: await authenticate(database(), req, res, body) });
     }
@@ -196,11 +199,18 @@ export default async function account(req, res) {
       setCookie(req, res, '', 0);
       return send(200, { user: null });
     }
-    if (['admin_report', 'admin_audit', 'admin_list', 'admin_suspend', 'admin_reactivate', 'admin_revoke'].includes(body.action)) {
+    if (['admin_setup_library', 'admin_report', 'admin_audit', 'admin_list', 'admin_suspend', 'admin_reactivate', 'admin_revoke'].includes(body.action)) {
       const admin = hash ? await sessionUser(database(), hash) : null;
       if (!admin) throw new RequestError(401, 'Sign in to open the admin dashboard.');
       if (admin.role !== 'admin') throw new RequestError(403, 'Administrator access is required.');
-      if (body.action === 'admin_report') return send(200, await report(database(), body.days));
+      if (body.action === 'admin_setup_library') {
+        if (!await setupLibrary(database(), admin.id)) throw new RequestError(403, 'Administrator access is required.');
+        return send(200, { ok: true });
+      }
+      if (body.action === 'admin_report') {
+        if (!await libraryExists(database())) return send(200, { missingLibrary: true });
+        return send(200, await report(database(), body.days));
+      }
       if (body.action === 'admin_audit') {
         const { rows } = await database().query(`SELECT a.event,a.happened,a.target,u.email AS actor
           FROM easyqr.audit a LEFT JOIN easyqr.users u ON a.actor=u.id ORDER BY a.id DESC LIMIT 100`);
@@ -275,6 +285,20 @@ export default async function account(req, res) {
     if (error.constraint === 'easyqr_username') return send(409, { error: 'Username already taken.' });
     if (error instanceof RequestError) return send(error.status, { error: error.message });
     console.error('Account database operation failed:', error.code || 'UNKNOWN');
+    if (operation === 'admin_setup_library') {
+      return send(503, { error: 'Setup failed. Run database/002_qr_library.sql in Supabase SQL Editor, then retry.' });
+    }
+    if (operation === 'admin_report' || operation === 'admin_audit') {
+      const reason = {
+        '42501': 'The database connection lacks permission to read the report tables.',
+        '42703': 'The database schema is missing a required report column.',
+        '42P01': operation === 'admin_audit' ? 'Run database/003_profile.sql to enable the audit log.' : 'A required report table is missing.',
+      }[error.code];
+      return send(503, { error: reason || 'Could not load this report. Retry or check the Vercel logs for /api/account.' });
+    }
+    if (qrActions.has(operation) && error.code === '42P01') {
+      return send(503, { error: 'The QR library needs database setup. Contact your administrator.' });
+    }
     return send(503, { error: 'Accounts are temporarily unavailable. Try again later.' });
   }
 }

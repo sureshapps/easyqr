@@ -88,6 +88,7 @@ export function clearReport() {
   get('export').disabled = true;
   get('export').onclick = null;
   get('report-content').hidden = true;
+  get('report-recovery').hidden = get('setup-library').hidden = true;
   for (const id of ['metrics','comparison','trend','breakdown','latest','events','audit-list']) get(id).replaceChildren();
 }
 export async function loadReport(audit) {
@@ -106,14 +107,37 @@ export async function loadReport(audit) {
       if (!data.rows.length) message.textContent = 'No actions recorded yet.';
       return;
     }
+    if (data.missingLibrary) {
+      message.textContent = 'The QR library table is missing. Set it up to enable saved codes and dashboard reports.';
+      get('health').textContent = 'QR library setup required';
+      get('report-recovery').hidden = get('setup-library').hidden = false;
+      return;
+    }
     draw(data);
     get('report-content').hidden = false;
     get('export').disabled = false;
   } catch (error) {
     if (current !== revision) return;
-    message.textContent = error.message;
+    if (!audit) get('report-recovery').hidden = false;
+    message.textContent = error.message.startsWith('Accounts are temporarily unavailable')
+      ? 'The reporting service did not respond. Please retry.' : error.message;
     get('health').textContent = 'Report unavailable';
     if ([401,403].includes(error.status)) document.dispatchEvent(new Event('easyqr:expired'));
   }
 }
 get('period').onchange = () => loadReport(false);
+
+get('retry-report').onclick = () => loadReport(false);
+get('setup-library').onclick = async () => {
+  if (!confirm('Create the missing QR library table and index in the connected database? Existing accounts will be preserved.')) return;
+  const current = revision;
+  get('setup-library').disabled = true;
+  try {
+    await request({ action: 'admin_setup_library' });
+    if (current === revision) location.reload();
+  } catch (error) {
+    if (current === revision) get('report-message').textContent = error.message;
+  } finally {
+    get('setup-library').disabled = false;
+  }
+};
