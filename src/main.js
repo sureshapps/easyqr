@@ -1,3 +1,4 @@
+import { request } from './api-client.js';
 import { createDesigner, rasterize, renderDesign } from './design.js';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/manrope';
@@ -129,6 +130,8 @@ const svg = document.querySelector('#svg');
 const draftValues = new Map();
 let activeType;
 let generated;
+let signedIn = false;
+let generationVersion = 0;
 let currentPreview;
 const extraDownload = document.querySelector('#download-image');
 const designMessage = document.querySelector('#design-message');
@@ -212,6 +215,7 @@ function setMessage(text = '', success = false) {
   message.classList.toggle('success', success);
 }
 function clearResult() {
+  generationVersion++;
   generated = undefined;
   setMessage();
   renderPreview();
@@ -222,6 +226,7 @@ function showDesignError(text) {
 function renderPreview() {
   png.disabled = svg.disabled = extraDownload.disabled = true;
   currentPreview = undefined;
+  document.dispatchEvent(new Event('easyqr:generated'));
   showDesignError('');
   try {
     const design = designer.read();
@@ -230,7 +235,8 @@ function renderPreview() {
     output.innerHTML = markup;
     output.setAttribute('aria-label', generated ? 'Generated QR code' : 'Example QR code');
     caption.textContent = generated ? 'Scan or download your QR code.' : 'Your QR code will appear here.';
-    if (generated) {
+    if (generated && signedIn) {
+      document.dispatchEvent(new CustomEvent('easyqr:generated', { detail: { type: activeType, payload: generated } }));
       currentPreview = { markup, design, type: activeType };
       png.disabled = svg.disabled = extraDownload.disabled = false;
     }
@@ -244,10 +250,12 @@ function renderPreview() {
 }
 
 form.addEventListener('input', () => {
-  if (generated || message.textContent) clearResult();
+  clearResult();
 });
-form.addEventListener('submit', event => {
+form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (!signedIn) return;
+  const version = ++generationVersion;
   const values = Object.fromEntries(new FormData(form));
   Object.keys(values).forEach(name => {
     if (name !== 'password' && name !== 'ssid') values[name] = values[name].trim();
@@ -259,13 +267,37 @@ form.addEventListener('submit', event => {
     return;
   }
   try {
-    generated = types[activeType].encode(values);
+    const payload = types[activeType].encode(values);
+    await request({ action: 'qr_authorize' });
+    if (!signedIn || generationVersion !== version) return;
+    generated = payload;
   } catch (error) {
-    setMessage(error instanceof TypeError ? 'Enter a valid website or file link.' : error.message);
+    if (generationVersion !== version) return;
+    if (error.status === 401) document.dispatchEvent(new Event('easyqr:expired'));
+    else setMessage(error instanceof TypeError ? 'Enter a valid website or file link.' : error.message);
     return;
   }
   if (renderPreview()) setMessage('Your QR code is ready to download.', true);
   else setMessage('Check the message in the QR code preview.');
+});
+
+document.addEventListener('easyqr:session', event => {
+  signedIn = Boolean(event.detail);
+  if (signedIn) return;
+  clearResult();
+  draftValues.clear();
+  const previousType = activeType;
+  activeType = undefined;
+  selectType(previousType);
+  document.querySelector('#remove-logo').click();
+});
+document.addEventListener('easyqr:open-qr', event => {
+  if (!signedIn) return;
+  const { type, payload } = event.detail;
+  if (Object.hasOwn(types, type)) selectType(type);
+  generationVersion++;
+  generated = payload;
+  if (renderPreview()) setMessage('Saved QR code opened.', true);
 });
 
 function saveBlob(blob, filename) {

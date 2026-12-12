@@ -19,7 +19,7 @@ The QR designer controls image dimensions, margins, dot and corner styles, color
 
 ## Accounts and profiles with Supabase
 
-The generator is available to guests. Account data lives in the private `easyqr` schema in Supabase Postgres. EasyQR retains its own sign-in, password hashes, sessions, and profiles.
+Sign in to use the generator. Account data lives in the private `easyqr` schema in Supabase Postgres. EasyQR retains its own sign-in, password hashes, sessions, and profiles.
 
 1. In your Supabase project's **SQL Editor**, run [database/schema.sql](database/schema.sql).
 2. In Supabase **Connect**, copy the **Transaction pooler** Postgres URI (port 6543). Replace its password placeholder with your database password, URL-encoded if it contains reserved characters.
@@ -42,3 +42,9 @@ WHERE email = 'owner@example.com';
 ```
 
 Refresh EasyQR and open **My profile → Admin dashboard**.
+
+### QR workspace
+
+For an existing Supabase database, run [database/002_qr_library.sql](database/002_qr_library.sql) to add the saved QR library. The full schema already includes this table for new databases.
+
+Users sign in before creating a QR code. Generation and downloads still run in the browser. Choosing **Save to library** stores the name and encoded content, and opening a saved code applies the current design. The dashboard charts saved records, and archiving keeps a record available for recovery. Administrators can restrict and restore access to saved records across accounts, with no access to encoded contents through the admin panel. Restricting a record affects EasyQR access to it. A static code already downloaded or printed remains scannable.

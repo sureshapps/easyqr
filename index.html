@@ -23,7 +23,36 @@
       </div>
       <div class="hero-icon" data-icon="qr" aria-hidden="true"></div>
     </section>
-    <section class="workspace wrap" id="generator" aria-label="QR code generator">
+    <section class="wrap sign-in-gate" id="sign-in-gate">
+      <h2>Sign in to create a QR code</h2>
+      <p>Your workspace keeps your saved QR codes in one place.</p>
+      <button class="nav-button" id="gate-signin" type="button">Sign in or create an account</button>
+    </section>
+    <div class="dashboard wrap" id="dashboard" hidden>
+      <aside class="dashboard-nav">
+        <h2>Workspace</h2>
+        <p id="workspace-user"></p>
+        <nav aria-label="Workspace navigation">
+          <a href="#dashboard">Overview</a>
+          <a href="#generator">Create QR code</a>
+          <a href="#qr-library">Saved QR codes</a>
+          <button type="button" id="workspace-profile">My profile</button>
+          <button type="button" id="workspace-admin" hidden>Manage users</button>
+          <button type="button" id="workspace-admin-qr" hidden>Manage QR codes</button>
+        </nav>
+      </aside>
+      <div class="dashboard-main">
+        <section class="dashboard-overview" aria-labelledby="dashboard-title">
+          <h2 id="dashboard-title">Your QR workspace</h2>
+          <dl class="dashboard-counts">
+            <div><dt>Saved codes</dt><dd id="qr-total">—</dd></div>
+            <div><dt>Available</dt><dd id="qr-active">—</dd></div>
+            <div><dt>Saved in 7 days</dt><dd id="qr-recent">—</dd></div>
+          </dl>
+          <h3>QR codes saved in the last 7 days</h3>
+          <ul id="qr-activity" class="qr-activity"></ul>
+        </section>
+    <section class="workspace" id="generator" aria-label="QR code generator">
       <div class="editor">
         <div class="step"><span>1</span><h2>Choose QR code type</h2></div>
         <div id="types" class="types" aria-label="QR code types"></div>
@@ -60,9 +89,29 @@
           <button type="button" id="download-image" disabled>Download</button>
         </div>
         <button type="button" id="export-options" class="more">Export options as JSON</button>
-        <p class="download-note"> <span data-icon="lock"></span> Free downloads · No signup required</p>
+        <form id="save-qr" class="save-qr" hidden>
+          <div class="field"><label for="qr-title">Saved QR name</label><input id="qr-title" maxlength="100" required></div>
+          <small>Saving stores the encoded content in your account. Reopened codes use your current design settings.</small>
+          <button class="nav-button" type="submit">Save to library</button>
+        </form>
+        <p class="download-note"> <span data-icon="lock"></span> Free QR downloads</p>
       </aside>
     </section>
+        <section class="dashboard-library" id="qr-library">
+          <h2 id="qr-library-title">Saved QR codes</h2>
+          <form id="qr-search" class="admin-search">
+            <div class="field"><label for="qr-query">Find QR codes</label><input id="qr-query" type="search" maxlength="100"></div>
+            <button class="nav-button" type="submit">Search</button>
+          </form>
+          <p id="qr-library-message" class="message" role="status"></p>
+          <ul class="admin-users" id="qr-items"></ul>
+          <div class="admin-pages">
+            <button class="nav-button" type="button" id="qr-prev" disabled>Previous</button>
+            <button class="nav-button" type="button" id="qr-next" disabled>Next</button>
+          </div>
+        </section>
+      </div>
+    </div>
     <section id="how" class="info wrap">
       <p class="eyebrow">HOW IT WORKS</p><h2>From content to code in three steps</h2>
       <div class="info-grid">
@@ -72,10 +121,10 @@
       </div>
     </section>
     <section id="faq" class="faq wrap"><p class="eyebrow">FAQ</p><h2>Frequently asked questions</h2>
-      <details><summary>Is EasyQR free?</summary><p>Yes. Every QR type and both download formats are free, with no scan limits or account required.</p></details>
+      <details><summary>Is EasyQR free?</summary><p>Yes. Create a free account to use every QR type and download format, with no scan limits.</p></details>
       <details><summary>Do EasyQR codes expire?</summary><p>EasyQR creates static codes that encode your content directly. The code itself does not expire. Links and hosted files remain accessible as long as their destination is available.</p></details>
       <details><summary>Can I edit a QR code after downloading it?</summary><p>You can generate a new code with updated content. To change the destination of a printed code, use a URL you control and update that page or its redirect.</p></details>
-      <details><summary>Does EasyQR upload files or track scans?</summary><p>QR generation runs in your browser. For PDFs, images, audio and videos, provide a link to a file that recipients can access. EasyQR does not host those files or track scans.</p></details>
+      <details><summary>Does EasyQR upload files or track scans?</summary><p>QR generation runs in your browser. Saving a QR code stores its encoded content in your account. For PDFs, images, audio and videos, provide a link to a file that recipients can access. EasyQR does not host those files or track scans.</p></details>
     </section>
   </main>
   <footer><div class="wrap"><a class="brand" href="/"><span class="brand-icon" data-icon="qr"></span>Easy<span>QR</span></a><small>Copyright © 2027 Suresh Network</small></div></footer>

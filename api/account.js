@@ -1,6 +1,7 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { database, transaction } from '../server/database.js';
+import { qrAction, qrActions } from '../server/qr-library.js';
 import { listAccounts, manageAccount, validId } from '../server/admin.js';
 
 const derive = promisify(scrypt);
@@ -85,14 +86,14 @@ async function readBody(req) {
       let size = 0;
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > 4096) throw new RequestError(413, 'The request is too large.');
+        if (size > 20000) throw new RequestError(413, 'The request is too large.');
         chunks.push(chunk);
       }
       body = Buffer.concat(chunks).toString();
     }
     if (typeof body === 'string') body = JSON.parse(body);
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error();
-    if (Buffer.byteLength(JSON.stringify(body)) > 4096) throw new RequestError(413, 'The request is too large.');
+    if (Buffer.byteLength(JSON.stringify(body)) > 20000) throw new RequestError(413, 'The request is too large.');
     return body;
   } catch (error) {
     if (error instanceof RequestError) throw error;
@@ -197,6 +198,13 @@ export default async function account(req, res) {
       if (result === 'missing') throw new RequestError(404, 'Account not found.');
       if (result === 'protected') throw new RequestError(403, 'Administrator accounts are protected.');
       return send(200, { ok: true });
+    }
+    if (qrActions.has(body.action)) {
+      const user = hash ? await sessionUser(database(), hash) : null;
+      if (!user) throw new RequestError(401, 'Sign in to use EasyQR.');
+      const result = await qrAction(database(), user, body);
+      if (result.error) throw new RequestError(result.status, result.error);
+      return send(result.status, result.data);
     }
     if (body.action === 'profile') {
       const user = hash ? await sessionUser(database(), hash) : null;

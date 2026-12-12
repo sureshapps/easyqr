@@ -1,4 +1,6 @@
+import { request } from './api-client.js';
 import { connectAdmin } from './admin.js';
+import { connectWorkspace } from './workspace.js';
 
 const get = id => document.getElementById(id);
 const dialog = get('account-dialog');
@@ -49,24 +51,25 @@ function showMode(next) {
   status();
 }
 
-async function request(body) {
-  const response = await fetch('/api/account', body ? {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  } : {});
-  if (!response.headers.get('content-type')?.includes('application/json')) {
-    throw new Error('Accounts are temporarily unavailable. Try again later.');
-  }
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error);
-  return data;
-}
-
 async function account(body) {
   return (await request(body)).user;
 }
 connectAdmin(request, dialog);
+connectWorkspace(request);
+function publishUser() {
+  document.dispatchEvent(new CustomEvent('easyqr:session', { detail: user }));
+}
+get('gate-signin').addEventListener('click', () => open.click());
+get('workspace-profile').addEventListener('click', () => open.click());
+get('workspace-admin').addEventListener('click', () => {
+  open.click();
+  adminOpen.click();
+});
+document.addEventListener('easyqr:expired', () => {
+  user = null;
+  showMode('signin');
+  publishUser();
+});
 
 function setBusy(value) {
   busy = value;
@@ -83,6 +86,7 @@ open.addEventListener('click', async () => {
   try {
     user = await account();
     if (user) showMode('profile');
+    publishUser();
   } catch (error) {
     status(error.message);
   } finally {
@@ -106,6 +110,7 @@ switchMode.addEventListener('click', async () => {
     form.reset();
     showMode('signin');
     status('Signed out.', true);
+    publishUser();
   } catch (error) {
     status(error.message);
   } finally {
@@ -122,7 +127,9 @@ form.addEventListener('submit', async event => {
     user = await account({ action: mode, ...Object.fromEntries(new FormData(form)) });
     const saved = mode === 'profile';
     showMode('profile');
-    status(saved ? 'Profile saved.' : 'You’re signed in.', true);
+    publishUser();
+    if (saved) status('Profile saved.', true);
+    else dialog.close();
   } catch (error) {
     status(error.message);
   } finally {
@@ -135,5 +142,6 @@ account().then(current => {
   if (current && !dialog.open) {
     user = current;
     open.textContent = 'My profile';
+    publishUser();
   }
 }).catch(() => {});
