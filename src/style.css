@@ -149,7 +149,9 @@ h1, h2, h3 { font-family: var(--title); }
 .more svg { width: 15px; height: 15px; }
 .more[aria-expanded="true"] svg { transform: rotate(180deg); }
 .extra { margin-top: 9px; }
-.divider { height: 1px; background: var(--border); margin: 17px 0; }
+.selected-type { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.workspace:has(.preview[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.workspace:has(#content-step:not([hidden])) .editor { width: min(100%, 680px); justify-self: center; }
 .field { display: grid; gap: 7px; margin-bottom: 12px; }
 .field label { font-size: 13px; font-weight: 800; }
 .field input, .field textarea, .field select {
@@ -206,7 +208,6 @@ h1, h2, h3 { font-family: var(--title); }
   box-shadow: 0 5px 18px rgb(30 63 111 / 10%);
 }
 #qr-output svg, #qr-output img { display: block; width: 100%; height: auto; }
-.customize h3 { font-size: 13px; margin-bottom: 8px; }
 .colors, .downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .colors label, .downloads button {
   display: flex;

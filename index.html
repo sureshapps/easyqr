@@ -44,7 +44,7 @@
         <div class="steps" role="group" aria-label="Generator walkthrough">
           <button aria-pressed="true">Pick a type</button><button aria-pressed="false">Add details</button><button aria-pressed="false">Customize</button><button aria-pressed="false">Download</button>
         </div>
-        <figure><img src="/src/assets/editor.png" width="1058" height="480" loading="lazy" alt="EasyQR editor with QR types on the left and the preview and design controls on the right"></figure>
+        <figure><img src="/src/assets/editor.png" width="1058" height="480" loading="lazy" alt="EasyQR type picker with website, Wi-Fi, contact and other QR options"></figure>
       </div></section>
       <section id="types-demo" class="pattern"><div class="wrap">
         <h2>What will you share?</h2><p>Choose a format to start with after you sign in.</p>
@@ -166,31 +166,42 @@
         </section>
     <section class="workspace" id="generator" aria-label="QR code generator">
       <div class="editor">
-        <div class="step"><span>1</span><h2>Choose QR code type</h2></div>
-        <div id="types" class="types" aria-label="QR code types"></div>
-        <button class="more" id="more" type="button" aria-expanded="false" aria-controls="extra-types" hidden>Show more types <span data-icon="chevron"></span></button>
-        <div id="extra-types" class="types extra" hidden></div>
-        <div class="divider"></div>
-        <div class="step"><span>2</span><h2>Add your content</h2></div>
-        <form id="qr-form">
-          <div id="fields"></div>
-          <button type="submit" class="generate"><span data-icon="spark"></span> Generate QR code</button>
-          <p id="form-message" class="message" role="status"></p>
-        </form>
-      </div>
-      <aside class="preview">
-        <h2>QR code preview</h2>
-        <p class="preview-caption">Your QR code will appear here.</p>
-        <p id="design-message" class="message" role="status"></p>
-        <div class="qr-stage"><div id="qr-output" aria-label="Generated QR code"></div></div>
-        <div class="customize" id="qr-design">
-          <h3>Customize</h3>
+        <div id="type-picker">
+          <div class="step"><span>1</span><h2>Choose QR code type</h2></div>
+          <div id="types" class="types" aria-label="QR code types"></div>
+          <button class="more" id="more" type="button" aria-expanded="false" aria-controls="extra-types" hidden>Show more types <span data-icon="chevron"></span></button>
+          <div id="extra-types" class="types extra" hidden></div>
+        </div>
+        <div id="content-step" hidden>
+          <div class="selected-type">
+            <strong id="type-name"></strong>
+            <button type="button" class="nav-button" id="change-type">Change type</button>
+          </div>
+          <div class="step"><span>2</span><h2>Add your content</h2></div>
+          <form id="qr-form">
+            <div id="fields"></div>
+            <button type="submit" class="generate"><span data-icon="spark"></span> Generate QR code</button>
+            <p id="form-message" class="message" role="status"></p>
+          </form>
+        </div>
+        <div class="customize" id="qr-design" hidden>
+          <div class="selected-type">
+            <strong id="design-type"></strong>
+            <button type="button" class="nav-button" id="edit-content">Edit content</button>
+          </div>
+          <div class="step"><span>3</span><h2>Customize</h2></div>
           <div class="colors">
             <label><input id="foreground" type="color" value="#172438">Code color</label>
             <label><input id="background" type="color" value="#ffffff">Background</label>
           </div>
           <div id="design-options"><!-- Advanced controls are populated by the QR designer. --></div>
         </div>
+      </div>
+      <aside class="preview" hidden>
+        <h2>QR code preview</h2>
+        <p class="preview-caption">Your QR code will appear here.</p>
+        <p id="design-message" class="message" role="status"></p>
+        <div class="qr-stage"><div id="qr-output" aria-label="Generated QR code"></div></div>
         <div class="downloads">
           <button id="png" disabled><span data-icon="download"></span> PNG</button>
           <button id="svg" disabled><span data-icon="download"></span> SVG</button>

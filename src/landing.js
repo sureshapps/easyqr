@@ -26,8 +26,8 @@ get('swatches').firstElementChild.click();
 const instructions = [
   get('instruction').textContent,
   'Enter the details people should receive when they scan. For a menu or PDF, paste a public link to the file.',
-  'Choose colors and shapes or add your logo. Keep the code dark against a light background for easy scanning.',
-  'Generate your code and test it with your camera. Download PNG for screens or SVG for printing.',
+  'Select Generate QR code to open Customize. Choose colors and shapes or add your logo. Keep the code dark against a light background for easy scanning.',
+  'Test your code with your camera. Download PNG for screens or SVG for printing.',
 ];
 const steps = document.querySelectorAll('#how .steps button');
 steps.forEach((step, index) => {

@@ -101,8 +101,8 @@ const types = {
   file: webType('File', 'Download link', 'https://example.com/download', publicLink),
   form: webType('Google Forms', 'Form link', 'https://example.com/form'),
   menu: webType('Menu', 'Menu link', 'https://example.com/menu', publicLink),
-  logo: webType('Logo', 'Destination link', undefined, 'Upload your image under Customize → Logo placement.'),
-  shaped: webType('Shaped', 'Destination link', undefined, 'Choose dot and corner shapes under Customize.'),
+  logo: webType('Logo', 'Destination link', undefined, 'Generate the QR code, then upload your image under Customize → Logo placement.'),
+  shaped: webType('Shaped', 'Destination link', undefined, 'Generate the QR code, then choose shapes under Customize.'),
   upi: {
     label: 'UPI',
     fields: [field('address', 'UPI ID', 'text', { placeholder: 'name@provider' }),
@@ -139,6 +139,55 @@ const extraDownload = document.querySelector('#download-image');
 const designMessage = document.querySelector('#design-message');
 const designer = createDesigner(renderPreview);
 
+const generator = document.querySelector('#generator');
+const picker = document.querySelector('#type-picker');
+const contentStep = document.querySelector('#content-step');
+const previewPanel = generator.querySelector('.preview');
+
+const designStep = document.querySelector('#qr-design');
+const editContent = document.querySelector('#edit-content');
+
+function showStep(step) {
+  picker.hidden = step !== picker;
+  contentStep.hidden = step !== contentStep;
+  designStep.hidden = previewPanel.hidden = step !== designStep;
+}
+
+function showContent() {
+  showStep(contentStep);
+  document.querySelector('#type-name').textContent = types[activeType].label;
+  fields.querySelector('input, textarea, select')?.focus({ preventScroll: true });
+  generator.scrollIntoView({ block: 'start' });
+}
+
+function customize(saved = false) {
+  showStep(designStep);
+  document.querySelector('#design-type').textContent = types[activeType].label;
+  editContent.textContent = saved ? 'New QR code' : 'Edit content';
+  editContent.onclick = () => {
+    clearResult();
+    if (saved) {
+      showStep(picker);
+      generator.scrollIntoView();
+    } else showContent();
+  };
+  renderPreview();
+  editContent.focus({ preventScroll: true });
+  generator.scrollIntoView({ block: 'start' });
+}
+
+document.querySelector('#change-type').addEventListener('click', () => {
+  clearResult();
+  showStep(picker);
+  const selected = picker.querySelector('[aria-pressed="true"]');
+  if (extra.contains(selected) && extra.hidden) {
+    mobileTypesExpanded = true;
+    updateTypeVisibility();
+  }
+  selected.focus({ preventScroll: true });
+  selected.scrollIntoView({ block: 'nearest' });
+});
+
 const topTypes = [...firstTypes, 'youtube', 'instagram', 'facebook', 'telegram'];
 const typeOrder = [...topTypes, ...Object.keys(types).filter(key => !topTypes.includes(key))];
 typeOrder.forEach((key, index) => {
@@ -149,6 +198,7 @@ typeOrder.forEach((key, index) => {
   button.innerHTML = typeTile(key, types[key].label);
   button.addEventListener('click', () => {
     selectType(key);
+    showContent();
     if (key === 'logo') document.querySelector('#logo-file').closest('details').open = true;
     if (key === 'shaped') document.querySelector('#dot-style').closest('details').open = true;
   });
@@ -287,14 +337,14 @@ form.addEventListener('submit', async event => {
     else setMessage(error instanceof TypeError ? 'Enter a valid website or file link.' : error.message);
     return;
   }
-  if (renderPreview()) setMessage('Your QR code is ready to download.', true);
-  else setMessage('Check the message in the QR code preview.');
+  customize();
 });
 
 document.addEventListener('easyqr:session', event => {
   signedIn = Boolean(event.detail);
   if (signedIn) return;
   clearResult();
+  showStep(picker);
   draftValues.clear();
   const previousType = activeType;
   activeType = undefined;
@@ -307,7 +357,7 @@ document.addEventListener('easyqr:open-qr', event => {
   if (Object.hasOwn(types, type)) selectType(type);
   generationVersion++;
   generated = payload;
-  if (renderPreview()) setMessage('Saved QR code opened.', true);
+  customize(true);
 });
 
 function saveBlob(blob, filename) {
