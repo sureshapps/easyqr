@@ -124,4 +124,6 @@ async function submitAccount(action) {
 
 request().then(({user: current}) => {
   if (current && !user && !dialog.open) setUser(current);
-}).catch(() => {});
+}).catch(error => {
+  if (error instanceof TypeError) document.getElementById('offline-status').hidden = false;
+});

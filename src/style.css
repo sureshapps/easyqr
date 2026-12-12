@@ -381,3 +381,11 @@ footer small { font-size: 11px; }
   .dashboard { width: calc(100% - 32px); }
   .dashboard-nav, .dashboard-overview, .dashboard-library { padding: 15px; }
 }
+
+.install-area, #offline-status { text-align: center; padding: 14px 16px; font-size: 14px; }
+#install-help { margin: 10px auto 0; max-width: 420px; }
+#offline-status { background: var(--cream); }
+#offline-status button { margin: 4px; }
+@media (display-mode: standalone) {
+  footer { padding-bottom: env(safe-area-inset-bottom); }
+}

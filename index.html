@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="EasyQR">
   <meta name="description" content="Make free QR codes for links, Wi-Fi, contacts and more with EasyQR. Download PNG or SVG instantly.">
   <link rel="canonical" href="https://easyqr.my/">
   <title>EasyQR — Free QR Code Generator</title>
@@ -15,6 +19,7 @@
     <div class="actions"><button type="button" class="nav-button" id="account-open">Sign in</button>
     <button class="cta public-only" data-signup>Sign up free</button></div>
   </div></header>
+  <div id="offline-status" role="status" hidden>Check your connection. Signing in, generating codes and opening saved codes require internet access. <button type="button" class="nav-button" id="reconnect">Retry</button></div>
   <main>
     <div id="sign-in-gate">
       <section class="intro wrap" id="home">
@@ -237,6 +242,10 @@
     </div>
   </main>
   <footer>
+    <div class="install-area" hidden>
+      <button type="button" class="outline" id="install-app" aria-controls="install-help">Install EasyQR</button>
+      <p id="install-help" hidden></p>
+    </div>
     <div class="wrap public-only directory">
       <div><strong>EasyQR</strong><p>Free QR codes for print and digital sharing.</p></div>
       <div><strong>Explore</strong><a href="#types-demo">QR types</a><a href="#features">Features</a></div>

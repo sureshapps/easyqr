@@ -1,3 +1,4 @@
+import { buildWorker } from './scripts/build-worker.js';
 import { defineConfig, loadEnv } from 'vite';
 import account from './api/account.js';
 
@@ -9,6 +10,6 @@ export default defineConfig(({ command, mode }) => {
   }
   const attach = server => { server.middlewares.use('/api/account', account); };
   return {
-    plugins: [{ name: 'easyqr-account-api', configureServer: attach, configurePreviewServer: attach }],
+    plugins: [{ name: 'easyqr-pwa', apply: 'build', writeBundle: buildWorker }, { name: 'easyqr-account-api', configureServer: attach, configurePreviewServer: attach }],
   };
 });

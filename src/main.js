@@ -1,3 +1,4 @@
+import './pwa.js';
 import { checkExport } from './scan.js';
 import { wazeLink } from './waze.js';
 import { firstTypes, linkedTypes, typeTile } from './type-catalog.js';
