@@ -41,6 +41,47 @@ body:not(.has-session) .header :focus-visible {
     linear-gradient(180deg, #07396c, #084c87);
 }
 
+.landing-card {
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 48%);
+  border-radius: 27px;
+  background: #f6fcff;
+  box-shadow: 0 20px 55px rgb(2 25 66 / 27%);
+}
+
+.landing-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 6px clamp(10px, 4vw, 44px);
+  border-bottom: 1px solid #d8e9f5;
+}
+
+.landing-tabs button {
+  min-height: 44px;
+  padding: 8px clamp(10px, 2vw, 18px);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #184779;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.landing-tabs button:hover,
+.landing-tabs button[aria-selected="true"] {
+  background: #dceefa;
+  color: #103964;
+}
+
+.landing-tabs button[aria-selected="true"] {
+  box-shadow: inset 0 -2px #13759b;
+}
+
+.landing-card [role="tabpanel"]:focus-visible {
+  outline: 2px solid #237cb8;
+  outline-offset: -2px;
+}
+
 .landing-hero {
   position: relative;
   isolation: isolate;
@@ -50,11 +91,8 @@ body:not(.has-session) .header :focus-visible {
   min-height: 507px;
   padding: clamp(28px, 5vw, 72px);
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 48%);
-  border-radius: 27px;
   background: radial-gradient(ellipse at 4% 0%, #f5fdff 0%, transparent 62%),
     linear-gradient(113deg, #dff8ff 18%, #b9ecfa 54%, #21bce6 100%);
-  box-shadow: 0 20px 55px rgb(2 25 66 / 27%);
 }
 
 .landing-hero::after {
@@ -175,10 +213,11 @@ body:not(.has-session) .header :focus-visible {
 }
 
 @media (max-width: 640px) {
+  .landing-card { border-radius: 22px; }
+
   .landing-hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
-    border-radius: 22px;
     background: radial-gradient(ellipse at 0% 6%, #f6fdff 0%, transparent 71%),
       linear-gradient(152deg, #dff8ff 20%, #c1eefa 56%, #27c1e6 100%);
   }
@@ -198,31 +237,27 @@ body:not(.has-session) .header :focus-visible {
   }
 }
 
-.public-help-card {
+.landing-help {
   --help-padding: clamp(18px, 4vw, 44px);
-  margin-block: clamp(20px, 4vw, 48px);
-  border: 1px solid var(--border);
-  border-radius: 24px;
   background: #fff;
-  box-shadow: var(--card-shadow);
 }
 
-.public-help-card section {
+.landing-help section {
   padding: var(--help-padding);
   scroll-margin-top: 12px;
 }
 
-.public-help-card section + section {
+.landing-help section + section {
   border-top: 1px solid var(--border);
 }
 
-.public-help-card h2 {
+.landing-help h2 {
   margin: 7px 0 14px;
   font-size: clamp(23px, 4vw, 31px);
   letter-spacing: -.04em;
 }
 
-.public-help-card .eyebrow {
+.landing-help .eyebrow {
   color: var(--navy);
   font-size: 11px;
   font-weight: 800;
@@ -257,7 +292,7 @@ body:not(.has-session) .header :focus-visible {
 .info-grid h3 { margin: 8px 0 5px; font-size: 16px; }
 .info-grid p { color: var(--muted); font-size: 14px; line-height: 1.55; }
 
-.public-help-card details {
+.landing-help details {
   margin: 0;
   padding: 0;
   border: 0;
@@ -265,25 +300,23 @@ body:not(.has-session) .header :focus-visible {
   background: transparent;
 }
 
-.public-help-card details + details {
+.landing-help details + details {
   border-top: 1px solid var(--border);
 }
 
-.public-help-card summary {
+.landing-help summary {
   min-height: 44px;
   padding: 12px 0;
   font-size: 15px;
   line-height: 1.4;
 }
 
-.public-help-card details p {
+.landing-help details p {
   max-width: 75ch;
   margin: 0 0 14px;
 }
 
 @media (max-width: 640px) {
-  .public-help-card { border-radius: 20px; }
-
   .info-grid { grid-template-columns: 1fr; }
   .info-grid article {
     display: grid;
