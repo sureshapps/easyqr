@@ -4,7 +4,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 export async function buildWorker() {
   // Only Vite's public build output belongs in the offline shell.
   const assets = (await readdir('dist/assets')).sort().map(name => '/assets/' + name);
-  const files = ['/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-180.png', '/icon-192.png', '/icon-512.png', ...assets];
+  const files = ['/index.html', '/manifest.webmanifest', '/icon-48.png', '/icon-maskable.png', '/icon-180.png', '/icon-192.png', '/icon-512.png', ...assets];
   const worker = await readFile(new URL('./worker.js', import.meta.url), 'utf8');
   const hash = createHash('sha256').update(worker);
   for (const path of files) hash.update(path).update(await readFile('dist' + path));
