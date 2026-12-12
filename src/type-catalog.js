@@ -27,11 +27,6 @@ const symbols = {
   pix: faPix, multipayment: faCreditCard, coupon: faTicket, onlinebooking: faStore,
 };
 
-const brandColors = {
-  whatsapp: '#087d4c', youtube: '#e11922', instagram: '#b42a76',
-  facebook: '#1856b7', telegram: '#087399', linkedin: '#0a6598', spotify: '#087747',
-};
-
 export const firstTypes = ['website', 'app', 'text', 'whatsapp', 'location', 'wifi', 'audio', 'contact'];
 
 export const linkedTypes = {
@@ -77,8 +72,7 @@ export const linkedTypes = {
 };
 
 export function typeTile(key, label) {
-  const color = brandColors[key];
-  return `<span class="type-symbol"${color ? ` style="--brand-color:${color}"` : ''}>${icon(symbols[key]).html.join('')}</span>
+  return `<span class="type-symbol">${icon(symbols[key]).html.join('')}</span>
     <span class="type-label">${label}</span>
     <span class="type-arrow">${icon(faArrowRight).html.join('')}</span>`;
 }

@@ -3,7 +3,7 @@ import { icon } from '@fortawesome/fontawesome-svg-core';
 import { faUsers, faQrcode, faCircleCheck, faUserLock } from '@fortawesome/free-solid-svg-icons';
 
 const get = id => document.getElementById(id);
-const colors = ['#1465ff','#8957ff','#18c8b3','#ffc45e','#b5caf4'];
+const colors = ['var(--navy)','var(--red)','var(--gold)','#7777ae','#ff9797'];
 let revision = 0;
 function element(tag,text) {
   const node = document.createElement(tag);
@@ -27,12 +27,12 @@ function chart(rows) {
   const ticks = [0,Math.ceil(max/2),max].filter((v,i,a)=>a.indexOf(v)===i);
   const y = v=>190-v*165/max;
   get('trend').innerHTML = `<svg viewBox="0 0 600 225" role="img" aria-label="Daily QR saves compared with the previous period">
-    <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#1465ff" stop-opacity=".32"/><stop offset="1" stop-color="#1465ff" stop-opacity=".02"/></linearGradient></defs>
+    <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="var(--navy)" stop-opacity=".32"/><stop offset="1" stop-color="var(--navy)" stop-opacity=".02"/></linearGradient></defs>
     ${ticks.map(t=>`<path stroke="#dee6f4" d="M40 ${y(t)}h540"/><text x="0" y="${y(t)+5}">${t}</text>`).join('')}
     <polygon fill="url(#fade)" points="40,190 ${current.join(' ')} 580,190"/>
-    <polyline points="${previous.join(' ')}" stroke="#84aaff" stroke-dasharray="5 5" stroke-width="3" fill="none"/>
-    <polyline points="${current.join(' ')}" stroke="#1465ff" stroke-width="3" fill="none"/>
-    ${current.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="#1465ff"><title>${rows[n+i].day}: ${rows[n+i].codes} saves, previously ${rows[i].codes}</title></circle>
+    <polyline points="${previous.join(' ')}" stroke="var(--red)" stroke-dasharray="5 5" stroke-width="3" fill="none"/>
+    <polyline points="${current.join(' ')}" stroke="var(--navy)" stroke-width="3" fill="none"/>
+    ${current.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--navy)"><title>${rows[n+i].day}: ${rows[n+i].codes} saves, previously ${rows[i].codes}</title></circle>
       ${i%Math.ceil(n/7)===0 ? `<text text-anchor="middle" x="${x}" y="219">${rows[n+i].day.slice(5)}</text>` : ''}`).join('')}
     </svg>`;
 }

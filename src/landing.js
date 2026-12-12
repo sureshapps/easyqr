@@ -10,7 +10,7 @@ const { size, data } = sample.modules;
 const path = Array.from(data, (dark, i) => dark ? `M${i % size} ${Math.floor(i / size)}h1v1h-1z` : '').join('');
 get('sample-code').innerHTML = `<svg viewBox="-4 -4 ${size + 8} ${size + 8}" role="img" aria-label="Sample QR for easyqr.my"><path fill="currentColor" d="${path}"/></svg>`;
 
-const colors = { Black: '#101010', Blue: '#155bea', Purple: '#7137c8', Green: '#04785b', Red: '#bc293e' };
+const colors = { Navy: '#010066', Red: '#cc0001', Black: '#101010' };
 for (const [name, color] of Object.entries(colors)) {
   const button = document.createElement('button');
   button.setAttribute('aria-label', name);
