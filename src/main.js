@@ -1,3 +1,4 @@
+import { firstTypes, linkedTypes, typeTile } from './type-catalog.js';
 import { request } from './api-client.js';
 import { createDesigner, rasterize, renderDesign } from './design.js';
 import '@fontsource-variable/dm-sans';
@@ -13,21 +14,6 @@ const icons = {
   lock: '<rect x="6" y="10" width="12" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   edit: '<path d="m4 16 11-11 4 4L8 20H4zm9-9 4 4"/>',
-  link: '<path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/>',
-  text: '<path d="M4 5h16M4 10h16M4 15h16M4 20h10"/>',
-  wifi: '<path d="M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0m-9 4a5 5 0 0 1 6 0m-3 3h.01"/>',
-  user: '<circle cx="12" cy="8" r="3"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/>',
-  email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-  chat: '<path d="M20 11a8 8 0 0 1-8 8H8l-4 2v-5a8 8 0 1 1 16-5Z"/><path d="M8 11h8m-8 3h5"/>',
-  phone: '<path d="M7 3H4c-2 0-1 7 4 12s12 6 12 4v-3l-5-2-2 2a13 13 0 0 1-5-5l2-2-3-6Z"/>',
-  pin: '<path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
-  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
-  file: '<path d="M6 3h8l4 4v14H6zm8 0v5h4m-9 5h6m-6 4h6"/>',
-  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 17 6-6 4 4 2-2 6 6"/><circle cx="16" cy="9" r="1"/>',
-  video: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 5 4-5 4Z"/>',
-  music: '<path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
-  share: '<circle cx="5" cy="12" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="m7 11 9-5m-9 7 9 5"/>',
-  wallet: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h3"/>',
 };
 function icon(name) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
@@ -57,25 +43,25 @@ function phoneNumber(value) {
 const wifiEscape = value => value.replace(/[\\;,":]/g, '\\$&');
 const cardEscape = value => value.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/[,;]/g, '\\$&');
 const utc = value => new Date(value).toISOString().replace(/[-:]/g, '').replace('.000', '');
-const webType = (label, glyph, prompt, placeholder, help) => ({
-  label, glyph, fields: url(prompt, placeholder, help), encode: values => webURL(values.url),
+const webType = (label, prompt, placeholder, help) => ({
+  label, fields: url(prompt, placeholder, help), encode: values => webURL(values.url),
 });
 const publicLink = 'Use a public link your recipients can open.';
 const types = {
-  website: webType('Website', 'link', 'Website URL', 'https://example.com', 'Enter the link people should open when they scan.'),
-  text: { label: 'Text', glyph: 'text', fields: [memo('Text', true)], encode: v => v.message },
+  website: webType('Website', 'Website URL', 'https://example.com', 'Enter the link people should open when they scan.'),
+  text: { label: 'Text', fields: [memo('Text', true)], encode: v => v.message },
   wifi: {
-    label: 'Wi-Fi', glyph: 'wifi',
+    label: 'Wi-Fi',
     fields: [field('ssid', 'Network name'), field('security', 'Security', 'select', { options: [['WPA', 'WPA / WPA2 / WPA3 Personal'], ['WEP', 'WEP'], ['nopass', 'Open network']] }), field('password', 'Network password', 'password'), field('hidden', 'Hidden network', 'select', { options: [['false', 'No'], ['true', 'Yes']] })],
     encode: v => `WIFI:T:${v.security};S:${wifiEscape(v.ssid)};${v.security === 'nopass' ? '' : `P:${wifiEscape(v.password)};`}H:${v.hidden};;`,
   },
   contact: {
-    label: 'Contact', glyph: 'user',
+    label: 'vCard',
     fields: [field('first', 'First name'), field('last', 'Last name', 'text', optional), { ...phone, ...optional }, field('email', 'Email address', 'email', optional), field('company', 'Company', 'text', optional), field('url', 'Website', 'text', optional)],
     encode: v => ['BEGIN:VCARD', 'VERSION:3.0', `N:${cardEscape(v.last)};${cardEscape(v.first)};;;`, `FN:${cardEscape([v.first, v.last].filter(Boolean).join(' '))}`, v.phone && `TEL:${phoneNumber(v.phone)}`, v.email && `EMAIL:${cardEscape(v.email)}`, v.company && `ORG:${cardEscape(v.company)}`, v.url && `URL:${webURL(v.url)}`, 'END:VCARD'].filter(Boolean).join('\r\n'),
   },
   email: {
-    label: 'Email', glyph: 'email',
+    label: 'Email',
     fields: [field('email', 'Email address', 'email'), field('subject', 'Subject', 'text', optional), memo('Message')],
     encode: v => {
       const params = Object.entries({ subject: v.subject, body: v.message }).filter(([, value]) => value);
@@ -84,18 +70,18 @@ const types = {
       return `mailto:${address}${query ? `?${query}` : ''}`;
     },
   },
-  sms: { label: 'SMS', glyph: 'chat', fields: [phone, memo('Message')], encode: v => `SMSTO:${phoneNumber(v.phone)}:${v.message}` },
-  phone: { label: 'Phone', glyph: 'phone', fields: [phone], encode: v => `tel:${phoneNumber(v.phone)}` },
+  sms: { label: 'SMS', fields: [phone, memo('Message')], encode: v => `SMSTO:${phoneNumber(v.phone)}:${v.message}` },
+  phone: { label: 'Phone call', fields: [phone], encode: v => `tel:${phoneNumber(v.phone)}` },
   location: {
-    label: 'Location', glyph: 'pin', fields: [field('place', 'Address or coordinates', 'text', { placeholder: 'Kuala Lumpur, Malaysia' })],
+    label: 'Map', fields: [field('place', 'Address or coordinates', 'text', { placeholder: 'Kuala Lumpur, Malaysia' })],
     encode: v => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.place)}`,
   },
   whatsapp: {
-    label: 'WhatsApp', glyph: 'chat', fields: [{ ...phone, help: 'Include the international country code.' }, memo('Prefilled message')],
+    label: 'WhatsApp', fields: [{ ...phone, help: 'Include the international country code.' }, memo('Prefilled message')],
     encode: v => `https://wa.me/${phoneNumber(v.phone).replace(/^\+/, '')}${v.message ? `?text=${encodeURIComponent(v.message)}` : ''}`,
   },
   event: {
-    label: 'Event', glyph: 'calendar', fields: [
+    label: 'Calendar', fields: [
       field('title', 'Event name'), field('start', 'Starts', 'datetime-local', { help: 'Times use your device’s time zone.' }),
       field('end', 'Ends', 'datetime-local'), field('location', 'Location', 'text', optional), memo('Description'),
     ],
@@ -104,16 +90,31 @@ const types = {
       return ['BEGIN:VEVENT', `SUMMARY:${cardEscape(v.title)}`, `DTSTART:${utc(v.start)}`, `DTEND:${utc(v.end)}`, v.location && `LOCATION:${cardEscape(v.location)}`, v.message && `DESCRIPTION:${cardEscape(v.message)}`, 'END:VEVENT'].filter(Boolean).join('\r\n');
     },
   },
-  pdf: webType('PDF', 'file', 'PDF link', 'https://example.com/document.pdf', publicLink),
-  image: webType('Image', 'image', 'Image link', 'https://example.com/image.jpg', publicLink),
-  video: webType('Video', 'video', 'Video link', 'https://example.com/video', publicLink),
-  audio: webType('Audio', 'music', 'Audio link', 'https://example.com/audio.mp3', publicLink),
-  social: webType('Social media', 'share', 'Profile or post link', 'https://example.com/profile'),
-  payment: webType('Payment', 'wallet', 'Payment link', 'https://example.com/pay', 'Use a shareable payment link from your provider.'),
-  app: webType('App store', 'grid', 'App listing link', 'https://example.com/app'),
-  file: webType('File', 'file', 'Download link', 'https://example.com/download', publicLink),
-  form: webType('Form', 'edit', 'Form link', 'https://example.com/form'),
-  menu: webType('Menu', 'text', 'Menu link', 'https://example.com/menu', publicLink),
+  pdf: webType('PDF', 'PDF link', 'https://example.com/document.pdf', publicLink),
+  image: webType('Image', 'Image link', 'https://example.com/image.jpg', publicLink),
+  video: webType('Video', 'Video link', 'https://example.com/video', publicLink),
+  audio: webType('Audio', 'Audio link', 'https://example.com/audio.mp3', publicLink),
+  social: webType('Social media', 'Profile or post link', 'https://example.com/profile'),
+  payment: webType('Payment', 'Payment link', 'https://example.com/pay', 'Use a shareable payment link from your provider.'),
+  app: webType('Play Store / App Store', 'App listing link', 'https://example.com/app'),
+  file: webType('File', 'Download link', 'https://example.com/download', publicLink),
+  form: webType('Google Forms', 'Form link', 'https://example.com/form'),
+  menu: webType('Menu', 'Menu link', 'https://example.com/menu', publicLink),
+  logo: webType('Logo', 'Destination link', undefined, 'Upload your image under Customize → Logo placement.'),
+  shaped: webType('Shaped', 'Destination link', undefined, 'Choose dot and corner shapes under Customize.'),
+  upi: {
+    label: 'UPI',
+    fields: [field('address', 'UPI ID', 'text', { placeholder: 'name@provider' }),
+      field('name', 'Payee name'), field('amount', 'Amount (INR, optional)', 'number', { ...optional, min: '0.01', step: '0.01' })],
+    encode: ({ address, name, amount }) => {
+      if (!/^[a-z0-9._-]+@[a-z0-9.-]+$/i.test(address)) throw new Error('Enter a UPI ID in the form name@provider.');
+      const params = new URLSearchParams({ pa: address, pn: name, cu: 'INR' });
+      if (amount) params.set('am', amount);
+      return `upi://pay?${params}`;
+    },
+  },
+  ...Object.fromEntries(Object.entries(linkedTypes).map(([key, [label, prompt, help]]) =>
+    [key, webType(label, prompt, undefined, help || publicLink)])),
 };
 
 const form = document.querySelector('#qr-form');
@@ -137,14 +138,20 @@ const extraDownload = document.querySelector('#download-image');
 const designMessage = document.querySelector('#design-message');
 const designer = createDesigner(renderPreview);
 
-Object.entries(types).forEach(([key, type], index) => {
+const topTypes = [...firstTypes, 'youtube', 'instagram', 'facebook', 'telegram'];
+const typeOrder = [...topTypes, ...Object.keys(types).filter(key => !topTypes.includes(key))];
+typeOrder.forEach((key, index) => {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'type';
   button.dataset.type = key;
-  button.innerHTML = `${icon(type.glyph)}<span>${type.label}</span>`;
-  button.addEventListener('click', () => selectType(key));
-  (index < 8 ? document.querySelector('#types') : extra).append(button);
+  button.innerHTML = typeTile(key, types[key].label);
+  button.addEventListener('click', () => {
+    selectType(key);
+    if (key === 'logo') document.querySelector('#logo-file').closest('details').open = true;
+    if (key === 'shaped') document.querySelector('#dot-style').closest('details').open = true;
+  });
+  (index < firstTypes.length ? document.querySelector('#types') : extra).append(button);
 });
 function updateTypeVisibility() {
   more.hidden = !mobileTypes.matches;
@@ -184,6 +191,8 @@ function selectType(key) {
     control.name = spec.name;
     control.required = spec.required !== false;
     if (spec.placeholder) control.placeholder = spec.placeholder;
+    if (spec.min) control.min = spec.min;
+    if (spec.step) control.step = spec.step;
     if (spec.inputmode) control.inputMode = spec.inputmode;
     spec.options?.forEach(([value, text]) => control.add(new Option(text, value)));
     const savedValue = draftValues.get(key)?.get(spec.name);

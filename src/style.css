@@ -130,33 +130,28 @@ h1, h2, h3 { font-family: var(--title); }
 .type {
   min-width: 0;
   display: grid;
-  justify-items: center;
-  gap: 6px;
-  align-content: center;
-  min-height: 81px;
-  padding: 5px 3px;
+  grid-template-columns: 16px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 7px;
+  min-height: 45px;
+  padding: 6px 8px;
+  text-align: left;
   background: #fff;
-  color: #35445a;
+  color: #344760;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 9px;
   font-size: 12px;
   font-weight: 700;
 }
-.type svg {
-  box-sizing: content-box;
-  width: 19px;
-  height: 19px;
-  padding: 8px;
-  border-radius: 11px;
-  background: #eaf0fc;
-  color: var(--navy);
-}
-.type:nth-child(4n + 2) svg { background: #e8f7f5; color: #147266; }
-.type:nth-child(4n + 3) svg { background: #fff3db; color: #8a5a0d; }
-.type:nth-child(4n + 4) svg { background: #fbeceb; color: #a44736; }
+.type-label { overflow-wrap: anywhere; line-height: 1.25; }
+.type-symbol, .type-arrow { display: grid; place-items: center; }
+.type-symbol { color: var(--brand-color, var(--navy)); }
+.type-symbol svg { width: 15px; height: 15px; }
+.type-arrow { width: 18px; height: 18px; border-radius: 5px; background: #edf2ff; color: var(--navy); }
+.type-arrow svg { width: 9px; height: 9px; }
 .type:hover { border-color: #8da9cd; background: #f8faff; }
 .type[aria-pressed="true"] { background: #eef4ff; border-color: #5a83b6; color: var(--deep-navy); }
-.type[aria-pressed="true"] svg { background: var(--primary); color: #fff; }
+.type[aria-pressed="true"] .type-arrow { background: var(--primary); color: #fff; }
 .more {
   display: inline-flex;
   align-items: center;
@@ -301,10 +296,9 @@ footer small { font-size: 11px; }
   .hero-description { font-size: 13px; }
   .hero-icon { width: clamp(46px, 13vw, 70px); border-radius: 15px; margin-right: 2px; }
   .editor, .preview { padding: 14px; border-radius: 19px; }
-  .types { gap: 6px; }
+  .types { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .extra { margin-top: 12px; }
-  .type { font-size: 11px; min-height: 67px; border-radius: 12px; }
-  .type svg { padding: 6px; width: 17px; height: 17px; }
+  .type { font-size: 11px; }
   .info-grid { grid-template-columns: 1fr; gap: 8px; }
   .info, .faq { padding-top: 37px; }
   .faq { padding-bottom: 37px; }
