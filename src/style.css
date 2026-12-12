@@ -414,7 +414,7 @@ footer small { font-size: 11px; }
 .dashboard-nav nav { display: grid; gap: 5px; }
 .dashboard-nav nav :is(a, button) { text-align: left; font-size: 13px; font-weight: 700; color: var(--navy); background: #eef3fd; border: 0; border-radius: 9px; padding: 8px; }
 .dashboard-nav nav :is(a, button):hover { background: #dce9fc; }
-.dashboard-main { display: grid; gap: 15px; min-width: 0; }
+.dashboard-main { display: grid; gap: 15px; min-width: 0; padding-bottom: 40px; }
 .dashboard-overview h2, .dashboard-library h2 { font-size: 21px; margin-bottom: 12px; }
 .dashboard-overview h3 { font-size: 15px; }
 .dashboard-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
