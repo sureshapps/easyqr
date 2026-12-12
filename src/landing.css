@@ -1,25 +1,27 @@
-body:not(.has-session) .header {
+.header {
   background: #07396c;
 }
 
-body:not(.has-session) .header .brand,
-body:not(.has-session) .header nav a {
+footer .brand,
+.header .brand,
+.header nav a {
   color: #f4fbff;
 }
 
-body:not(.has-session) .header .brand > span:last-child {
+footer .brand > span:last-child,
+.header .brand > span:last-child {
   color: #95effc;
 }
 
-body:not(.has-session) .header nav a:hover {
+.header nav a:hover {
   color: #95effc;
 }
 
-body:not(.has-session) .header .brand-icon {
+.header .brand-icon {
   background: #0e6798;
 }
 
-body:not(.has-session) #account-open {
+#account-open {
   min-height: 44px;
   min-width: 84px;
   border-color: #70a9c7;
@@ -27,18 +29,16 @@ body:not(.has-session) #account-open {
   color: #fff;
 }
 
-body:not(.has-session) #account-open:hover {
+#account-open:hover {
   background: rgb(232 249 255 / 20%);
 }
 
-body:not(.has-session) .header :focus-visible {
+.header :focus-visible {
   outline-color: #9bf5ff;
 }
 
 .landing-band {
   padding: 8px 0 clamp(25px, 4vw, 55px);
-  background: radial-gradient(ellipse at 82% 67%, #107baa 0%, transparent 58%),
-    linear-gradient(180deg, #07396c, #084c87);
 }
 
 .landing-card {
@@ -47,39 +47,6 @@ body:not(.has-session) .header :focus-visible {
   border-radius: 27px;
   background: #f6fcff;
   box-shadow: 0 20px 55px rgb(2 25 66 / 27%);
-}
-
-.landing-tabs {
-  display: flex;
-  gap: 6px;
-  padding: 6px clamp(10px, 4vw, 44px);
-  border-bottom: 1px solid #d8e9f5;
-}
-
-.landing-tabs button {
-  min-height: 44px;
-  padding: 8px clamp(10px, 2vw, 18px);
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: #184779;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.landing-tabs button:hover,
-.landing-tabs button[aria-selected="true"] {
-  background: #dceefa;
-  color: #103964;
-}
-
-.landing-tabs button[aria-selected="true"] {
-  box-shadow: inset 0 -2px #13759b;
-}
-
-.landing-card [role="tabpanel"]:focus-visible {
-  outline: 2px solid #237cb8;
-  outline-offset: -2px;
 }
 
 .landing-hero {
@@ -163,7 +130,7 @@ body:not(.has-session) .header :focus-visible {
   padding: 10px 17px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(115deg, #07558d, #06728b);
+  background: var(--primary);
   color: #fff;
   box-shadow: 0 10px 22px rgb(3 79 126 / 19%);
 }
@@ -239,7 +206,7 @@ body:not(.has-session) .header :focus-visible {
 
 .landing-help {
   --help-padding: clamp(18px, 4vw, 44px);
-  background: #fff;
+  background: var(--surface);
 }
 
 .landing-help section {
@@ -330,4 +297,12 @@ body:not(.has-session) .header :focus-visible {
   .info-grid article + article { border-top: 1px solid var(--border); border-inline-start: 0; }
   .info-grid article > span { grid-row: span 2; }
   .info-grid h3 { margin: 0; }
+}
+
+.landing-help .landing-secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 12px;
+  font-weight: 700;
 }

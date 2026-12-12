@@ -13,19 +13,13 @@
     <a class="brand" href="/" aria-label="EasyQR home"><span class="brand-icon" data-icon="qr"></span>Easy<span>QR</span></a>
     <nav aria-label="Main navigation">
       <a href="#generator" id="header-generator" hidden>Generator</a>
-      <a href="#how" data-public-help>How it works</a>
-      <a href="#faq" data-public-help>FAQ</a>
     </nav>
     <button type="button" class="nav-button" id="account-open" aria-haspopup="dialog">Sign in</button>
   </div></header>
   <main>
     <div id="sign-in-gate" class="landing-band">
       <div class="landing-card wrap">
-        <div class="landing-tabs" role="tablist" aria-label="EasyQR information">
-          <button id="landing-tab-home" type="button" role="tab" aria-selected="true" aria-controls="home">Home</button>
-          <button id="landing-tab-help" type="button" role="tab" aria-selected="false" aria-controls="help" tabindex="-1">How it works &amp; FAQ</button>
-        </div>
-        <div class="landing-hero" id="home" role="tabpanel" aria-labelledby="landing-tab-home" tabindex="0">
+        <div class="landing-hero" id="home" tabindex="-1">
           <div class="landing-copy">
             <p class="landing-category">Free QR code generator</p>
             <h1 id="landing-title"><span>QR codes</span><br>made easy.</h1>
@@ -41,8 +35,9 @@
             <img src="/src/assets/qr-phone.webp" alt="" width="800" height="800" fetchpriority="high">
           </div>
         </div>
-        <div class="landing-help" id="help" role="tabpanel" aria-labelledby="landing-tab-help" tabindex="0" hidden>
+        <div class="landing-help" id="help" tabindex="-1" hidden>
           <section id="how" aria-labelledby="how-title">
+            <a class="landing-secondary" href="#home">← Back to EasyQR</a>
             <p class="eyebrow">HOW IT WORKS</p><h2 id="how-title">From content to code in three steps</h2>
             <div class="info-grid">
               <article><span data-icon="grid"></span><h3>Pick a QR type</h3><p>Choose what you want people to open when they scan.</p></article>

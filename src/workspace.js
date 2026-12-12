@@ -2,7 +2,6 @@ export function connectWorkspace(request) {
   const get = id => document.getElementById(id);
   const dashboard = get('dashboard');
   const gate = get('sign-in-gate');
-  const publicHelp = document.querySelectorAll('[data-public-help]');
   const headerGenerator = get('header-generator');
   const library = get('qr-library');
   const list = get('qr-items');
@@ -134,7 +133,6 @@ export function connectWorkspace(request) {
     gate.hidden = Boolean(user);
     headerGenerator.hidden = !user;
     document.body.classList.toggle('has-session', Boolean(user));
-    for (const element of publicHelp) element.hidden = Boolean(user);
     get('workspace-user').textContent = user?.name || '';
     get('workspace-admin').hidden = get('workspace-admin-qr').hidden = user?.role !== 'admin';
     if (!user || changedAccount) {
