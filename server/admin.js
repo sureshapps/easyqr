@@ -5,16 +5,16 @@ const pageSize = 25;
 export async function listAccounts(db, body) {
   const search = typeof body.search === 'string' ? body.search.trim().slice(0, 100) : '';
   const before = validId(body.before) ? body.before : null;
-  const [[counts]] = await db.execute(
+  const { rows: [counts] } = await db.query(
     `SELECT COUNT(*) AS total, COUNT(CASE WHEN role = 'admin' THEN 1 END) AS admins,
-      COUNT(CASE WHEN suspended_at IS NOT NULL THEN 1 END) AS suspended FROM easyqr_users`,
+      COUNT(CASE WHEN suspended_at IS NOT NULL THEN 1 END) AS suspended FROM easyqr.users`,
   );
-  const [rows] = await db.execute(
-    `SELECT CAST(id AS CHAR) AS id, name, email, role, suspended_at AS suspendedAt, created_at AS createdAt
-     FROM easyqr_users WHERE (? IS NULL OR id < CAST(? AS UNSIGNED))
-       AND (INSTR(LOWER(name), LOWER(?)) > 0 OR INSTR(email, LOWER(?)) > 0)
+  const { rows } = await db.query(
+    `SELECT id::text AS id, name, email, role, suspended_at AS "suspendedAt", created_at AS "createdAt"
+     FROM easyqr.users WHERE ($1::bigint IS NULL OR id < $1)
+       AND (strpos(lower(name), lower($2)) > 0 OR strpos(email, lower($2)) > 0)
      ORDER BY id DESC LIMIT 26`,
-    [before, before, search, search],
+    [before, search],
   );
   return {
     counts,
@@ -24,21 +24,21 @@ export async function listAccounts(db, body) {
 }
 
 export function validId(value) {
-  return typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value) && BigInt(value) <= 18446744073709551615n;
+  return typeof value === 'string' && /^[1-9]\d{0,19}$/.test(value) && BigInt(value) <= 9223372036854775807n;
 }
 
 export async function manageAccount(db, action, userId) {
   return transaction(db, async connection => {
-    const [[target]] = await connection.execute('SELECT role FROM easyqr_users WHERE id = ? FOR UPDATE', [userId]);
+    const { rows: [target] } = await connection.query('SELECT role FROM easyqr.users WHERE id = $1 FOR UPDATE', [userId]);
     if (!target) return 'missing';
     if (target.role === 'admin') return 'protected';
     if (action === 'admin_suspend') {
-      await connection.execute('UPDATE easyqr_users SET suspended_at = COALESCE(suspended_at, UTC_TIMESTAMP()) WHERE id = ?', [userId]);
+      await connection.query('UPDATE easyqr.users SET suspended_at = COALESCE(suspended_at, CURRENT_TIMESTAMP) WHERE id = $1', [userId]);
     }
     if (action === 'admin_reactivate') {
-      await connection.execute('UPDATE easyqr_users SET suspended_at = NULL WHERE id = ?', [userId]);
+      await connection.query('UPDATE easyqr.users SET suspended_at = NULL WHERE id = $1', [userId]);
     } else {
-      await connection.execute('DELETE FROM easyqr_sessions WHERE user_id = ?', [userId]);
+      await connection.query('DELETE FROM easyqr.sessions WHERE user_id = $1', [userId]);
     }
     return 'ok';
   });

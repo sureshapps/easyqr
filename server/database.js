@@ -1,5 +1,4 @@
-import mysql from 'mysql2/promise';
-import { connect, isIP } from 'node:net';
+import pg from 'pg';
 
 let pool;
 
@@ -9,48 +8,45 @@ function configurationError(code) {
 
 export function database() {
   if (pool) return pool;
-  const { DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, DB_CA_CERT, DB_TLS_HOST, VERCEL } = process.env;
-  if (!DB_HOST || !DB_NAME || !DB_USER || !DB_PASSWORD) {
-    throw configurationError('DATABASE_NOT_CONFIGURED');
+  const { DATABASE_URL, DATABASE_CA_CERT, VERCEL } = process.env;
+  if (!DATABASE_URL) throw configurationError('DATABASE_NOT_CONFIGURED');
+  let url;
+  try {
+    url = new URL(DATABASE_URL);
+    if (!['postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname) throw new Error();
+  } catch {
+    throw configurationError('DATABASE_INVALID_URL');
   }
-  const local = !VERCEL && ['localhost', '127.0.0.1', '::1'].includes(DB_HOST);
-  const tls = !local || Boolean(DB_CA_CERT);
-  const tlsHost = DB_TLS_HOST || DB_HOST;
-  if (tls && isIP(tlsHost)) throw configurationError('DATABASE_TLS_HOST_REQUIRED');
-  const port = Number(DB_PORT || 3306);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw configurationError('DATABASE_INVALID_PORT');
-  }
-  pool = mysql.createPool({
-    host: tls ? tlsHost : DB_HOST,
-    port,
-    ...(tls && DB_TLS_HOST ? { stream: () => connect({ host: DB_HOST, port }) } : {}),
-    database: DB_NAME,
-    user: DB_USER,
-    password: DB_PASSWORD,
-    ssl: tls ? {
-      minVersion: 'TLSv1.2', rejectUnauthorized: true, verifyIdentity: true,
-      ...(DB_CA_CERT ? { ca: DB_CA_CERT } : {}),
-    } : undefined,
-    charset: 'utf8mb4',
-    connectionLimit: 3,
-    queueLimit: 20,
-    connectTimeout: 5000,
+  const local = !VERCEL && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  // Keep TLS settings under server control, including when the copied URI contains sslmode.
+  url.search = '';
+  pool = new pg.Pool({
+    connectionString: url.href,
+    ssl: local ? false : { rejectUnauthorized: true, ...(DATABASE_CA_CERT ? { ca: DATABASE_CA_CERT } : {}) },
+    max: 3,
+    connectionTimeoutMillis: 5000,
+    idleTimeoutMillis: 10000,
   });
+  pool.on('error', error => console.error('Idle database connection failed:', error.code || 'UNKNOWN'));
   return pool;
 }
 
 export async function transaction(db, run) {
-  const connection = await db.getConnection();
+  const connection = await db.connect();
+  let releaseError;
   try {
-    await connection.beginTransaction();
+    await connection.query('BEGIN');
     const result = await run(connection);
-    await connection.commit();
+    await connection.query('COMMIT');
     return result;
   } catch (error) {
-    await connection.rollback();
+    try {
+      await connection.query('ROLLBACK');
+    } catch (rollbackError) {
+      releaseError = rollbackError;
+    }
     throw error;
   } finally {
-    connection.release();
+    connection.release(releaseError);
   }
 }

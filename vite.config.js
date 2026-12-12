@@ -3,7 +3,7 @@ import account from './api/account.js';
 
 export default defineConfig(({ command, mode }) => {
   if (command === 'serve') {
-    for (const [key, value] of Object.entries(loadEnv(mode, process.cwd(), 'DB_'))) {
+    for (const [key, value] of Object.entries(loadEnv(mode, process.cwd(), 'DATABASE_'))) {
       process.env[key] ??= value;
     }
   }

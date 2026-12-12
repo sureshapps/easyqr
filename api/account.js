@@ -41,8 +41,8 @@ function setCookie(req, res, value, age) {
 
 async function newSession(db, userId) {
   const token = randomBytes(32).toString('hex');
-  await db.execute(
-    'INSERT INTO easyqr_sessions (token_hash, user_id, expires_at) VALUES (?, ?, UTC_TIMESTAMP() + INTERVAL 7 DAY)',
+  await db.query(
+    `INSERT INTO easyqr.sessions (token_hash, user_id, expires_at) VALUES ($1, $2, CURRENT_TIMESTAMP + INTERVAL '7 days')`,
     [digest(token), userId],
   );
   return token;
@@ -50,9 +50,9 @@ async function newSession(db, userId) {
 
 async function sessionUser(db, hash) {
   if (!hash) return null;
-  const [[user]] = await db.execute(
-    `SELECT u.id, u.email, u.name, u.bio, u.role, u.created_at FROM easyqr_sessions s
-     JOIN easyqr_users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP() AND u.suspended_at IS NULL`,
+  const { rows: [user] } = await db.query(
+    `SELECT u.id, u.email, u.name, u.bio, u.role, u.created_at FROM easyqr.sessions s
+     JOIN easyqr.users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.expires_at > CURRENT_TIMESTAMP AND u.suspended_at IS NULL`,
     [hash],
   );
   return user || null;
@@ -60,14 +60,15 @@ async function sessionUser(db, hash) {
 
 async function limit(db, key, maximum) {
   const hash = digest(key);
-  await db.execute(
-    `INSERT INTO easyqr_auth_limits (rate_key, attempts, expires_at)
-     VALUES (?, 1, UTC_TIMESTAMP() + INTERVAL 15 MINUTE)
-     ON DUPLICATE KEY UPDATE attempts = IF(expires_at <= UTC_TIMESTAMP(), 1, attempts + 1),
-     expires_at = IF(expires_at <= UTC_TIMESTAMP(), UTC_TIMESTAMP() + INTERVAL 15 MINUTE, expires_at)`,
+  const { rows: [{ attempts }] } = await db.query(
+    `INSERT INTO easyqr.auth_limits AS limits (rate_key, attempts, expires_at)
+     VALUES ($1, 1, CURRENT_TIMESTAMP + INTERVAL '15 minutes')
+     ON CONFLICT (rate_key) DO UPDATE SET
+       attempts = CASE WHEN limits.expires_at <= CURRENT_TIMESTAMP THEN 1 ELSE limits.attempts + 1 END,
+       expires_at = CASE WHEN limits.expires_at <= CURRENT_TIMESTAMP THEN excluded.expires_at ELSE limits.expires_at END
+     RETURNING attempts`,
     [hash],
   );
-  const [[{ attempts }]] = await db.execute('SELECT attempts FROM easyqr_auth_limits WHERE rate_key = ?', [hash]);
   if (attempts > maximum) throw new RequestError(429, 'Too many attempts. Try again in 15 minutes.');
 }
 
@@ -132,22 +133,22 @@ async function authenticate(db, req, res, body) {
     const passwordHash = await hashPassword(password);
     try {
       ({ user, token } = await transaction(db, async connection => {
-        const [created] = await connection.execute(
-          'INSERT INTO easyqr_users (email, name, bio, password_hash) VALUES (?, ?, ?, ?)', [email, name, bio, passwordHash],
+        const { rows: [created] } = await connection.query(
+          'INSERT INTO easyqr.users (email, name, bio, password_hash) VALUES ($1, $2, $3, $4) RETURNING id', [email, name, bio, passwordHash],
         );
-        const token = await newSession(connection, created.insertId);
+        const token = await newSession(connection, created.id);
         return { token, user: await sessionUser(connection, digest(token)) };
       }));
     } catch (error) {
-      if (error.code === 'ER_DUP_ENTRY') throw new RequestError(409, 'An account already uses this email. Try signing in.');
+      if (error.code === '23505') throw new RequestError(409, 'An account already uses this email. Try signing in.');
       throw error;
     }
   } else {
-    const [[account]] = await db.execute('SELECT id, password_hash FROM easyqr_users WHERE email = ?', [email]);
+    const { rows: [account] } = await db.query('SELECT id, password_hash FROM easyqr.users WHERE email = $1', [email]);
     if (!await verifyPassword(password, account?.password_hash)) throw new RequestError(401, 'Email or password is incorrect.');
     ({ user, token } = await transaction(db, async connection => {
-      const [[current]] = await connection.execute(
-        'SELECT id, email, name, bio, role, created_at, suspended_at, password_hash FROM easyqr_users WHERE id = ? FOR UPDATE',
+      const { rows: [current] } = await connection.query(
+        'SELECT id, email, name, bio, role, created_at, suspended_at, password_hash FROM easyqr.users WHERE id = $1 FOR UPDATE',
         [account.id],
       );
       if (!current || current.password_hash !== account.password_hash) throw new RequestError(401, 'Email or password is incorrect.');
@@ -182,7 +183,7 @@ export default async function account(req, res) {
       return send(body.action === 'signup' ? 201 : 200, { user: await authenticate(database(), req, res, body) });
     }
     if (body.action === 'signout') {
-      if (hash) await database().execute('DELETE FROM easyqr_sessions WHERE token_hash = ?', [hash]);
+      if (hash) await database().query('DELETE FROM easyqr.sessions WHERE token_hash = $1', [hash]);
       setCookie(req, res, '', 0);
       return send(200, { user: null });
     }
@@ -201,7 +202,7 @@ export default async function account(req, res) {
       const user = hash ? await sessionUser(database(), hash) : null;
       if (!user) throw new RequestError(401, 'Sign in to update your profile.');
       const changes = profile(body);
-      await database().execute('UPDATE easyqr_users SET name = ?, bio = ? WHERE id = ? AND suspended_at IS NULL', [changes.name, changes.bio, user.id]);
+      await database().query('UPDATE easyqr.users SET name = $1, bio = $2 WHERE id = $3 AND suspended_at IS NULL', [changes.name, changes.bio, user.id]);
       return send(200, { user: publicUser({ ...user, ...changes }) });
     }
     throw new RequestError(400, 'Unknown account action.');
