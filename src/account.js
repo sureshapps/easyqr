@@ -59,7 +59,9 @@ connectWorkspace(request);
 function publishUser() {
   document.dispatchEvent(new CustomEvent('easyqr:session', { detail: user }));
 }
-get('landing-signup').addEventListener('click', () => showAccount('signup'));
+document.querySelectorAll('[data-signup]').forEach(button => {
+  button.addEventListener('click', () => showAccount('signup'));
+});
 get('workspace-profile').addEventListener('click', () => open.click());
 get('workspace-admin').addEventListener('click', () => {
   open.click();

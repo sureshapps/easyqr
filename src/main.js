@@ -2,7 +2,6 @@ import { firstTypes, linkedTypes, typeTile } from './type-catalog.js';
 import { request } from './api-client.js';
 import { createDesigner, rasterize, renderDesign } from './design.js';
 import '@fontsource-variable/dm-sans';
-import '@fontsource-variable/manrope';
 import './style.css';
 import './landing.css';
 import './landing.js';
@@ -20,7 +19,7 @@ const icons = {
 function icon(name) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
 }
-document.querySelectorAll('[data-icon]').forEach(element => {
+document.querySelectorAll('span[data-icon]').forEach(element => {
   element.innerHTML = icon(element.dataset.icon);
 });
 
