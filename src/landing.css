@@ -1,27 +1,23 @@
-.header {
+body:not(.has-session) .header {
   background: #07396c;
 }
 
 footer .brand,
-.header .brand,
-.header nav a {
+body:not(.has-session) .header .brand {
   color: #f4fbff;
 }
 
 footer .brand > span:last-child,
-.header .brand > span:last-child {
+body:not(.has-session) .header .brand > span:last-child {
   color: #95effc;
 }
 
-.header nav a:hover {
-  color: #95effc;
-}
 
-.header .brand-icon {
+body:not(.has-session) .header .brand-icon {
   background: #0e6798;
 }
 
-#account-open {
+body:not(.has-session) #account-open {
   min-height: 44px;
   min-width: 84px;
   border-color: #70a9c7;
@@ -29,11 +25,11 @@ footer .brand > span:last-child,
   color: #fff;
 }
 
-#account-open:hover {
+body:not(.has-session) #account-open:hover {
   background: rgb(232 249 255 / 20%);
 }
 
-.header :focus-visible {
+body:not(.has-session) .header :focus-visible {
   outline-color: #9bf5ff;
 }
 

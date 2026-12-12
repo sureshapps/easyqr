@@ -24,6 +24,7 @@ body {
     linear-gradient(#07396c, #084c87);
 }
 main { flex: 1; }
+body.has-session { background: #fff; }
 .has-session main { padding-top: 12px; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; }
@@ -58,8 +59,7 @@ h1, h2, h3 { font-family: var(--title); }
   background: linear-gradient(145deg, #2584b7, #10376b);
   color: white;
 }
-.nav nav { display: flex; gap: 30px; font-size: 14px; font-weight: 700; color: var(--muted); }
-.nav nav a:hover, .more:hover { color: #12679b; }
+.more:hover { color: #12679b; }
 .nav-button {
   display: inline-flex;
   align-items: center;
@@ -236,14 +236,12 @@ footer .brand-icon svg { width: 14px; height: 14px; }
 footer small { font-size: 11px; }
 
 @media (max-width: 750px) {
-  .nav nav { gap: 14px; }
   .workspace { grid-template-columns: 1fr; gap: 14px; }
 }
 
 @media (max-width: 540px) {
   .wrap { width: calc(100% - 32px); }
   .nav { min-height: 66px; gap: 10px; }
-  .nav nav { display: none; }
   .brand { font-size: 22px; }
   .brand-icon { width: 33px; height: 33px; }
   .nav-button { padding: 8px 11px; font-size: 12px; }
