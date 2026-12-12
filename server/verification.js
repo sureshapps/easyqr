@@ -5,7 +5,7 @@ function verificationKey(email, challenge, code) {
 }
 
 export async function sendVerification(db, email) {
-  const { RESEND_API_KEY, EMAIL_FROM } = process.env;
+  const { RESEND_API_KEY, EMAIL_FROM = 'EasyQR <verify@easyqr.my>' } = process.env;
   if (!RESEND_API_KEY || !EMAIL_FROM) {
     console.error('Missing RESEND_API_KEY or EMAIL_FROM');
     return false;
@@ -22,8 +22,16 @@ export async function sendVerification(db, email) {
       headers: { Authorization: 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
-        from: EMAIL_FROM, to: [email], subject: 'Verify your EasyQR email address',
-        text: `Your EasyQR verification code is ${code}.\n\nEnter it in EasyQR within 10 minutes to create your account. Never share this code. If you didn’t request an account, ignore this email.`,
+        from: EMAIL_FROM, to: [email], subject: 'Verify your EasyQR',
+        text: `Your EasyQR verification code is ${code}.\n\nEnter it in EasyQR within 10 minutes to create your account. Never share this code.\n\nIf you didn’t request an account, ignore this email.\n\nThank You.\nSURESH NETWORK\neasyqr.my`,
+        html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#191919">
+          <p>Your <strong style="color:#010066">EasyQR</strong> verification code is <strong style="color:#cc0001;font-size:20px">${code}</strong>.</p>
+          <p>Enter it in EasyQR within 10 minutes to create your account. Never share this code.</p>
+          <p>If you didn’t request an account, ignore this email.</p>
+          <p>Thank You.<br>
+          <strong style="color:#cc0001">SURESH NETWORK</strong><br>
+          <a href="https://easyqr.my" style="color:#010066">easyqr.my</a></p>
+        </div>`,
       }),
     });
     if (response.ok) return challenge;
