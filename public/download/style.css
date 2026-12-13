@@ -17,7 +17,7 @@ nav a.active,nav a:hover{color:var(--green);border-color:currentColor}
 .web{margin-left:auto;gap:6px;color:var(--green)}
 main{width:min(89%,1140px);margin:54px auto}
 .hero{position:relative;margin-bottom:62px}
-.icon{position:absolute;right:0;top:4px;width:21%;border-radius:22%;box-shadow:0 9px 19px #0002}
+.icon{position:absolute;right:0;top:4px;width:21%;aspect-ratio:1}
 h1{font-size:clamp(38px,4vw,54px);line-height:1.14;letter-spacing:-.045em;font-weight:600;margin:0 0 14px;max-width:77%}
 h1 span{white-space:nowrap}
 .stats{margin:37px 0; font-weight:650;text-align:center}
@@ -68,7 +68,7 @@ header{height:58px;gap:12px}
 main{margin:34px auto;width:89%}
 .hero{margin-bottom:38px}
 .title{display:flex;flex-direction:column;justify-content:center;min-height:84px;padding-left:102px}
-.icon{left:0;width:82px;box-shadow:0 3px 9px #0002}
+.icon{left:0;width:82px}
 h1{max-width:none;font-size:clamp(21px,5.9vw,30px);letter-spacing:-.03em;margin-bottom:6px}
 .title a{font-size:14px}
 .stats{margin:30px 0;font-size:14px}
