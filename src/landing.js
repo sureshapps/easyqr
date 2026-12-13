@@ -33,7 +33,7 @@ const screens = walkthrough.querySelectorAll('picture');
 // Align the generator card below the workspace overview in each screenshot.
 const alignScreen = () => {
   const image = walkthrough.querySelector('picture:not([hidden]) img');
-  const offset = matchMedia('(max-width: 750px)').matches ? 580 / 410 : 376 / 1340;
+  const offset = matchMedia('(max-width: 750px)').matches ? 0 : 376 / 1340;
   walkthrough.scrollTop = image.clientWidth * offset;
 };
 const observer = new ResizeObserver(alignScreen);

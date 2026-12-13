@@ -37,7 +37,7 @@ function screen(title, content, active, cls='') {
   stop();
   document.body.dataset.phone = active;
   app.innerHTML = `<div class="m-page ${cls}">
-    <div class="m-head"><img src="/icon-192.png" alt=""><strong>${title}</strong>
+    <div class="m-head"><img src="/easyqr-192.png" alt=""><strong>${title}</strong>
     <button id="m-options" aria-label="${t('Settings','Tetapan')}">${svg(faGear)}</button></div>
     <div class="m-sheet">${content}</div></div>`;
   on('options', () => go('settings'));
@@ -87,7 +87,7 @@ function welcome(step=0) {
     t('Aim straight at the code, avoid glare or choose a photo. Check the result before opening any link.','Halakan kamera ke kod, elakkan silau atau pilih foto. Semak pautan sebelum membukanya.'),
     t('Sign in to customize your codes and save them to your library. Scan history is optional.','Log masuk untuk menyesuaikan dan menyimpan kod anda. Sejarah imbasan adalah pilihan.')];
   const art = [
-    '<img src="/icon-512.png" alt="">',
+    '<img src="/easyqr-512.png" alt="">',
     `<div class="m-reader">${svg(faQrcode)}<i></i></div>`,
     `<div class="m-phone"><img src="${phone}" alt=""><i></i></div>`,
   ];
