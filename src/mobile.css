@@ -1,0 +1,78 @@
+#phone-app,#m-quick { display:none }
+@media(max-width:640px){
+  #phone-app,#m-quick {display:block}
+  body {padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  body[data-phone] {background:var(--navy);padding-bottom:0}
+  body[data-phone] > :is(header,footer),body[data-phone]:not([data-phone=create]) main,
+  body[data-phone=create]:not(.has-session) main,
+  body[data-phone=create] :is(.dashboard-nav,.dashboard-overview,#qr-library) {display:none}
+  body[data-phone=create] main {padding:18px 0 100px}
+  body[data-phone=create] #dashboard {width:100%;margin:0}
+  body[data-phone=create] #generator {gap:12px}
+  #phone-app {color:var(--navy)}
+  #phone-app nav {display:flex;position:fixed;z-index:20;bottom:0;left:0;right:0;background:white;padding:9px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -3px 20px #01006612}
+  #phone-app nav button {display:grid;place-items:center;gap:4px;flex:1;font-size:12px;color:#535575;background:white;padding:9px 0;margin:0;border-radius:20px}
+  #phone-app nav [aria-current=page] {background:var(--navy);color:white}
+  #phone-app nav [aria-current=page] svg {color:var(--gold)}
+  .m-page,.m-welcome {min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(145deg,#010066 20%,#20228b)}
+  .m-head,.m-top {display:flex;align-items:center;padding:22px 20px;gap:12px;color:white;font-size:24px;border-top:4px solid var(--red)}
+  .m-head img {width:40px}
+  .m-head strong {flex:1}
+  #phone-app button,#m-quick button,.m-sheet a {border:none;background:var(--soft);color:var(--navy);border-radius:14px;font-weight:700;padding:14px;margin:6px 0;width:100%;overflow-wrap:anywhere}
+  #phone-app .m-head button,#phone-app .m-top button {background:#ffffff19;color:white;width:auto;padding:11px;margin:0;font-size:14px}
+  .m-sheet,.m-controls {background:white;flex:1;border-radius:28px 28px 0 0;padding:24px 18px 108px}
+  .m-sheet p {margin:10px 0 18px;color:#545670;line-height:1.5}
+  .m-sheet pre,.m-sheet a {display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;padding:18px;background:var(--soft);border-radius:12px;user-select:text}
+  .m-sheet a {color:var(--red)}
+  .m-sheet label {display:flex;gap:12px;padding:16px 0;font-weight:600}
+  .m-sheet input {width:22px;height:22px}
+  #phone-app .primary,#m-quick .primary {background:var(--red);color:white}
+  .m-top {justify-content:space-between}
+  .m-art,.m-empty {flex:1;display:grid;justify-items:center;align-content:center;gap:18px;padding:28px 0;color:white;font-size:34px}
+  .m-art img {height:clamp(110px,22vh,210px);max-width:90%;object-fit:contain}
+  .m-art b {color:var(--gold)}
+  .m-welcome .m-sheet {text-align:center;flex:none;padding:32px 24px calc(32px + env(safe-area-inset-bottom))}
+  .m-welcome h1 {font-size:26px}
+  .m-progress {display:flex;justify-content:center;gap:6px;margin-bottom:22px}
+  .m-progress i {background:#dedff0;width:8px;height:8px;border-radius:10px}
+  .m-progress .current {width:28px;background:var(--red)}
+  .m-grid,.m-pair {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #phone-app .m-grid button {text-align:left;display:grid;gap:22px;font-size:17px;margin:0;padding:18px;background:#eceeff}
+  #phone-app .m-grid button:nth-child(3n+2){background:var(--cream)}
+  #phone-app .m-grid button:nth-child(3n){background:var(--rose);color:var(--red)}
+  .m-grid svg {width:36px;height:36px;justify-self:end}
+  .m-empty {font-size:16px;min-height:50vh}
+  .m-empty svg {width:72px;height:72px;color:#aeb2e1}
+  .m-scanner .m-sheet {padding:0;background:#090a24;display:flex;flex-direction:column;overflow:hidden}
+  .m-view {flex:1;position:relative;display:grid;place-items:center;min-height:280px;background:radial-gradient(circle,#292b64,#08091f)}
+  .m-view video {position:absolute;width:100%;height:100%;object-fit:cover}
+  .m-frame {position:relative;width:min(68vw,35dvh);aspect-ratio:1;display:grid;place-items:center;color:#ffffff45;border:3px solid var(--gold);border-radius:26px;box-shadow:0 0 0 100vmax #0003}
+  .m-view {overflow:hidden}
+  .m-frame svg {width:42%;height:42%}
+  .live .m-frame svg {display:none}
+  .live .m-frame:after {content:'';position:absolute;width:94%;height:2px;background:var(--red);box-shadow:0 0 9px red;animation:sweep 2s infinite alternate}
+  @keyframes sweep {from{top:8%}to{top:92%}}
+  #phone-app #m-light {position:absolute;top:8px;right:12px;width:auto;background:#0009;color:white}
+  #phone-app #m-light[aria-pressed=true]{color:var(--gold)}
+  .m-controls {text-align:center;flex:none;padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+  .m-controls h2 {font-size:22px}
+  .m-controls p {font-size:14px}
+  #m-quick textarea {width:100%;padding:14px;border:1px solid var(--border);border-radius:12px}
+  #m-quick {margin-bottom:20px}
+  .m-types,body[data-phone=create] .types {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #phone-app .m-types .type,body[data-phone=create] #generator .type {display:flex;flex-direction:column;justify-content:start;align-items:center;gap:8px;background:white;border:0;padding:6px 0;text-align:center;font-size:12px}
+  body[data-phone=create] .type-arrow {display:none}
+  body[data-phone=create] .type-symbol {background:var(--navy);color:white;width:44px;height:44px;border-radius:14px}
+  body[data-phone=create] .type:nth-child(3n+2) .type-symbol {background:var(--red)}
+  body[data-phone=create] .type:nth-child(3n) .type-symbol {background:var(--gold);color:var(--navy)}
+  body[data-phone=create] .type-symbol svg {width:22px;height:22px}
+}
+#m-create-head {display:none}
+@media(max-width:640px){
+  body[data-phone=create] #m-create-head {display:flex;align-items:center;gap:14px;color:white;padding:0 20px 18px}
+  #m-create-head strong {font-size:23px;border-bottom:3px solid var(--gold);margin-right:auto}
+  #m-create-head button {border:none;background:none;color:white;padding:10px 4px;font-weight:600}
+  body[data-phone=create] #generator .editor:has(#type-picker:not([hidden])) {min-height:calc(100dvh - 78px);border-radius:26px 26px 0 0;padding-bottom:105px}
+  body[data-phone=create] main:has(#type-picker:not([hidden])) {padding-bottom:0}
+}
+@media(max-width:640px) { body[data-phone=create] #generator { scroll-margin-top: 100px } }

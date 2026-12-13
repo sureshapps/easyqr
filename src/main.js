@@ -412,3 +412,4 @@ document.querySelector('#export-options').addEventListener('click', () => {
   }
 });
 selectType('website');
+import './mobile.js';
