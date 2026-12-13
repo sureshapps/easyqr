@@ -264,6 +264,8 @@ function render() {
       ${button('tour',t('Welcome guide','Panduan'))}
       ${button('account',user?t('Workspace','Ruang kerja'):t('Sign in','Log masuk'),'primary')}
       ${button('note',t('Developer Note','Nota Pembangun'))}
+      <a href="/privacy-policy.html" style="text-align:center">${t('Privacy Policy','Dasar Privasi')}</a>
+      <a href="/privacy-policy.html#deletion" style="text-align:center">${t('Request account deletion','Mohon pemadaman akaun')}</a>
       <dialog id="m-about" aria-labelledby="m-name">
         <div class="m-note-top"><small>${t('About','Tentang')}</small>
           <button id="m-dismiss" aria-label="${t('Close','Tutup')}">×</button>
