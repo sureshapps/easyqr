@@ -1,7 +1,8 @@
 import './mobile.css';
 import jsQR from 'jsqr';
 import { icon } from '@fortawesome/fontawesome-svg-core';
-import { faExpand, faLayerGroup, faClockRotateLeft, faSquarePlus, faGear, faImage, faBolt, faCamera, faQrcode, faFolder, faUser, faCircleInfo, faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { faExpand, faLayerGroup, faClockRotateLeft, faSquarePlus, faGear, faImage, faBolt, faCamera, faQrcode, faFolder, faUser, faCircleInfo, faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import portrait from './assets/suresh.webp';
 import phone from './assets/qr-phone.webp';
 
 const mobile = matchMedia('(max-width: 640px)');
@@ -85,10 +86,42 @@ function welcome(step=0) {
   const copy = [t('Scan and create QR codes on your phone. Camera images stay on this device.','Imbas dan cipta kod QR pada telefon anda. Imej kamera kekal pada peranti ini.'),
     t('Aim straight at the code, avoid glare or choose a photo. Check the result before opening any link.','Halakan kamera ke kod, elakkan silau atau pilih foto. Semak pautan sebelum membukanya.'),
     t('Sign in to customize your codes and save them to your library. Scan history is optional.','Log masuk untuk menyesuaikan dan menyimpan kod anda. Sejarah imbasan adalah pilihan.')];
-  app.innerHTML = `<div class="m-welcome"><div class="m-top">${button('lang',t('Bahasa Melayu','English'))}${button('skip',t('Skip','Langkau'))}</div>
-    <div class="m-art"><img src="${step?phone:'/icon-192.png'}" alt=""><strong>Easy<b>QR</b></strong></div>
-    <div class="m-sheet"><div class="m-progress">${[0,1,2].map(i=>`<i class="${i===step?'current':''}"></i>`).join('')}</div>
-    <h1>${headings[step]}</h1><p>${copy[step]}</p>${button('next',(step===2?t('Start','Mula'):t('Next','Seterusnya'))+' '+svg(faArrowRight),'primary')}</div></div>`;
+  const art = [
+    '<img src="/icon-512.png" alt="">',
+    `<div class="m-reader">${svg(faQrcode)}<i></i></div>`,
+    `<div class="m-phone"><img src="${phone}" alt=""><i></i></div>`,
+  ];
+  app.innerHTML = `<div class="m-welcome" lang="${language}">
+    <div class="m-top">${button('lang',t('Bahasa Melayu','English'))}${button('skip',t('Skip','Langkau'))}</div>
+    <div class="m-art" aria-hidden="true">${art[step]}<strong>Easy<b>QR</b></strong></div>
+    <svg class="m-wave" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#202189" d="M0 20Q95 25 170 80H0Z"/>
+      <path fill="#cc0001" d="M400 0Q359 74 135 80H400Z"/>
+      <path fill="#ffcc00" d="M400 36Q370 69 270 80H400Z"/>
+    </svg>
+    <div class="m-sheet">
+      <div class="m-progress" aria-label="${step+1} / 3">${art.map((_,i)=>`<i class="${i===step?'current':''}"></i>`).join('')}</div>
+      <h1 tabindex="-1">${headings[step]}</h1><p>${copy[step]}</p>
+      <div class="m-actions">
+        ${step ? button('back',svg(faArrowLeft)+t('Back','Kembali')) : ''}
+        ${button('next',(step===2?t('Start scanning','Mula mengimbas'):t('Next','Seterusnya'))+' '+svg(faArrowRight),'primary')}
+      </div>
+    </div></div>`;
+  if (step) on('back',()=>welcome(step-1));
+  const slide = app.querySelector('.m-welcome');
+  let start;
+  slide.ontouchstart = e => { start = e.touches.length===1 ? e.touches[0] : null; };
+  slide.ontouchend = e => {
+    if (!start) return;
+    const end = e.changedTouches[0];
+    const dx = end.clientX-start.clientX;
+    if (Math.abs(dx)>Math.max(60,Math.abs(end.clientY-start.clientY)*2)) {
+      if (dx>0 && step>0) welcome(step-1);
+      if (dx<0 && step<2) welcome(step+1);
+    }
+    start=null;
+  };
+  window.scrollTo(0,0);
   const finish = () => { visited=true; store('qr-welcome','1'); go('scan'); };
   on('skip',finish);
   on('next',()=>step===2?finish():welcome(step+1));
@@ -124,7 +157,9 @@ function result(text) {
 let remember = false;
 function scanner() {
   screen('EasyQR',`<div class="m-view"><video muted playsinline></video>
-    <div class="m-frame">${svg(faQrcode)}</div>
+    <svg class="m-frame" aria-hidden="true" viewBox="0 0 260 260">
+      <path d="M3 42V15Q3 3 15 3H42 M218 3H245Q257 3 257 15V42 M257 218V245Q257 257 245 257H218 M42 257H15Q3 257 3 245V218"/>
+    </svg>
     <button id="m-light" aria-label="Flashlight" aria-pressed="false" hidden>${svg(faBolt)}</button></div>
     <div class="m-controls"><h2>${t('Scan a QR code','Imbas kod QR')}</h2>
     <p role="status">${t('Use your camera or select an image.','Gunakan kamera atau pilih imej.')}</p>
@@ -152,8 +187,11 @@ function scanner() {
     get('m-light').hidden = true;
     video.parentElement.classList.remove('live');
     get('m-camera').disabled = false;
+    get('m-camera').innerHTML = svg(faCamera)+t(' Camera',' Kamera');
+    status.textContent=t('Use your camera or select an image.','Gunakan kamera atau pilih imej.');
   }
   on('camera',async()=>{
+    if (stream) return idle();
     idle();
     const token = version;
     get('m-camera').disabled = true;
@@ -166,6 +204,8 @@ function scanner() {
       await video.play();
       if (token!==version) return;
       video.parentElement.classList.add('live');
+      get('m-camera').disabled = false;
+      get('m-camera').textContent = t('Stop camera','Hentikan kamera');
       status.textContent = t('Center the code and avoid glare.','Letak kod di tengah dan elakkan silau.');
       const track = stream.getVideoTracks()[0];
       const light = get('m-light');
@@ -222,7 +262,21 @@ function render() {
       <label><input type="checkbox" ${remember?'checked':''}> ${t('Keep scans in this tab','Simpan imbasan dalam tab ini')}</label>
       <p>${t('Up to 50 scans. Cleared on reload or sign out.','Sehingga 50 imbasan. Dipadam apabila dimuat semula atau log keluar.')}</p>
       ${button('tour',t('Welcome guide','Panduan'))}
-      ${button('account',user?t('Workspace','Ruang kerja'):t('Sign in','Log masuk'),'primary')}`,'tools');
+      ${button('account',user?t('Workspace','Ruang kerja'):t('Sign in','Log masuk'),'primary')}
+      ${button('note',t('Developer Note','Nota Pembangun'))}
+      <dialog id="m-about" aria-labelledby="m-name">
+        <div class="m-note-top"><small>${t('About','Tentang')}</small>
+          <button id="m-dismiss" aria-label="${t('Close','Tutup')}">×</button>
+        </div>
+        <div class="m-bio"><div><h2 id="m-name">Suresh<br>Kaleyannan</h2>
+          <small>DevOps · Web<br>Developer · MY</small></div>
+          <img src="${portrait}" alt="Suresh Kaleyannan">
+        </div>
+        <blockquote lang="en">Where today's technology meets tomorrow's imagination, code becomes possibility, creativity evolves into intelligence, and the digital world becomes a canvas for realities yet to exist.</blockquote>
+        <a href="https://www.suresh.app/" target="_blank" rel="noopener noreferrer">www.suresh.app</a>
+      </dialog>`,'tools');
+    on('note',()=>get('m-about').showModal());
+    on('dismiss',()=>get('m-about').close());
     app.querySelector('input').onchange=e=>{remember=e.target.checked;if(!remember) scans=[];};
     on('language',()=>{toggleLanguage();render();});
     on('tour',()=>welcome());
@@ -295,7 +349,7 @@ document.addEventListener('easyqr:session',({detail})=>{
 window.addEventListener('hashchange',render);
 mobile.addEventListener('change',render);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden && app.querySelector('video') && get('m-camera').disabled) scanner();
+  if(document.hidden && app.querySelector('video') && (stream || get('m-camera').disabled)) scanner();
 });
 window.addEventListener('pagehide',stop);
 render();
